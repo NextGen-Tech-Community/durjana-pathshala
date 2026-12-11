@@ -1,0 +1,16 @@
+{
+  "name": "Durjana Pathshala – Digital Library",
+  "short_name": "Durjana Pathshala",
+  "description": "Bangla & English Digital Library, PDF Reader, Audiobooks & Podcasts",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#9E3A24",
+  "icons": [
+    {
+      "src": "/covers/cover-novel-river.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
