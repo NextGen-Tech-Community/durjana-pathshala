@@ -35,10 +35,13 @@ export default async function BookDetailPage({
   });
 
   const user = await getCurrentUser();
-  const [access, fav, related] = await Promise.all([
+  const [access, fav, savedProgress, related] = await Promise.all([
     checkUserBookAccess(user?.id, book, user?.role),
     user
       ? prisma.favorite.findUnique({ where: { userId_bookId: { userId: user.id, bookId: book.id } } })
+      : null,
+    user
+      ? prisma.readingProgress.findUnique({ where: { userId_bookId: { userId: user.id, bookId: book.id } } })
       : null,
     prisma.book.findMany({
       where: { status: 'PUBLISHED', categoryId: book.categoryId, id: { not: book.id } },
@@ -57,6 +60,16 @@ export default async function BookDetailPage({
         price: Number(book.price),
       }}
       access={access}
+      savedProgress={
+        savedProgress
+          ? {
+              currentPage: savedProgress.currentPage,
+              totalPages: savedProgress.totalPages,
+              progressPercent: savedProgress.progressPercent,
+              lastMode: savedProgress.lastMode,
+            }
+          : null
+      }
       initialFavorited={Boolean(fav)}
       initialReviews={book.reviews.map((r) => ({
         ...r,

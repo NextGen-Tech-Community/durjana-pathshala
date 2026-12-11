@@ -4,7 +4,7 @@ import { getCurrentUser } from '@/lib/auth';
 
 export async function GET(req: Request) {
   const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ progress: null });
+  if (!user) return NextResponse.json({ progress: null, history: [] });
 
   const url = new URL(req.url);
   const bookId = url.searchParams.get('bookId');
@@ -37,11 +37,16 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   try {
-    const body = await req.json();
+    // Support both fetch(application/json) and navigator.sendBeacon(text/plain) on tab close
+    const raw = await req.text();
+    const body = raw ? JSON.parse(raw) : {};
+
     const bookId = String(body.bookId || '');
     const currentPage = Math.max(1, Number(body.currentPage || 1));
     const totalPages = Math.max(1, Number(body.totalPages || 1));
     const addSeconds = Math.max(0, Math.min(3600, Number(body.addSeconds || 0)));
+    const lastMode = body.lastMode === 'LISTEN' ? 'LISTEN' : 'READ';
+    const audioOffsetSeconds = Math.max(0, Math.floor(Number(body.audioOffsetSeconds || 0)));
 
     if (!bookId) return NextResponse.json({ error: 'bookId required' }, { status: 400 });
 
@@ -58,6 +63,8 @@ export async function POST(req: Request) {
         currentPage,
         totalPages,
         progressPercent,
+        lastMode,
+        audioOffsetSeconds,
         readingSeconds: (existing?.readingSeconds || 0) + addSeconds,
         lastReadAt: new Date(),
         ...(completedAt ? { completedAt } : {}),
@@ -68,6 +75,8 @@ export async function POST(req: Request) {
         currentPage,
         totalPages,
         progressPercent,
+        lastMode,
+        audioOffsetSeconds,
         readingSeconds: addSeconds,
         completedAt,
       },

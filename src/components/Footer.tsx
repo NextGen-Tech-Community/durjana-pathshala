@@ -15,11 +15,11 @@ export function Footer() {
   }
 
   return (
-    <footer className="mt-20 border-t border-[#E5DDD0] bg-[#1E1915] text-[#DFD7CC]">
+    <footer className="mt-20 border-t border-[#E6E3DB] bg-[#141413] text-[#D4D1C8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-4 gap-10">
         <div className="md:col-span-2 space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-[#9E3A24] text-white flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-[#174236] text-white flex items-center justify-center">
               <BookOpen className="w-5 h-5" />
             </div>
             <div>

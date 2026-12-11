@@ -5,10 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   BookOpen,
-  Headphones,
-  Mic,
   Search,
-  Sparkles,
   User,
   ShieldCheck,
   LogOut,
@@ -26,7 +23,6 @@ export function Navbar() {
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Hide navbar on immersive reader and admin panel (admin has its own sidebar layout)
   if (pathname?.startsWith('/reader/') || pathname?.startsWith('/admin')) {
     return null;
   }
@@ -47,47 +43,47 @@ export function Navbar() {
   const navLinks = [
     { href: '/', label: t.nav.home },
     { href: '/books', label: t.nav.books },
-    { href: '/audiobooks', label: t.nav.audiobooks, icon: Headphones },
-    { href: '/podcasts', label: t.nav.podcasts, icon: Mic },
+    { href: '/audiobooks', label: t.nav.audiobooks },
+    { href: '/podcasts', label: t.nav.podcasts },
     { href: '/pricing', label: t.nav.pricing, highlight: true },
     { href: '/book-request', label: t.nav.requestBook },
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E5DDD0] bg-[#FAF7F2]/95 backdrop-blur-md">
-      {/* Top Announcement Bar */}
-      <div className="bg-[#1B4D3E] text-[#FAF7F2] px-4 py-1.5 text-center text-xs sm:text-sm font-medium">
+    <header className="sticky top-0 z-40 bg-[#F8F7F4]/88 backdrop-blur-xl border-b border-[#E6E3DB]">
+      {/* Refined Minimal Ink Ribbon */}
+      <div className="bg-[#141413] text-[#E6E3DB] px-4 py-1.5 text-center text-[11px] sm:text-xs font-medium tracking-wide">
         <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 flex-wrap">
-          <Sparkles className="w-3.5 h-3.5 text-[#E5C17B] shrink-0" />
+          <span className="text-[#D8B46A]">✦</span>
           <span>{announcement}</span>
           <Link
             href="/pricing"
-            className="underline decoration-[#E5C17B] underline-offset-4 font-semibold text-[#F6E3BC] hover:text-white ml-1"
+            className="text-white underline decoration-[#D8B46A]/80 underline-offset-4 hover:text-[#F0D69A] font-semibold ml-1"
           >
-            {lang === 'bn' ? 'প্ল্যান দেখুন →' : 'View Plans →'}
+            {lang === 'bn' ? 'প্ল্যান দেখুন →' : 'View Pass →'}
           </Link>
         </div>
       </div>
 
       {/* Main Navigation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Logo */}
+        {/* Brand Wordmark */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-          <div className="w-9 h-9 rounded-lg bg-[#9E3A24] text-[#FAF7F2] flex items-center justify-center shadow-sm group-hover:bg-[#7F2D1B] transition-colors">
-            <BookOpen className="w-5 h-5" />
+          <div className="w-8 h-8 rounded-lg bg-[#141413] text-[#F8F7F4] flex items-center justify-center group-hover:bg-[#174236] transition-colors">
+            <BookOpen className="w-4 h-4" />
           </div>
-          <div className="leading-tight">
-            <span className="block font-editorial text-lg font-bold text-[#1E1915]">
+          <div className="leading-none">
+            <span className="block font-editorial text-lg font-bold text-[#141413] tracking-tight">
               {lang === 'bn' ? settings.site_name_bn || t.brand : settings.site_name || t.brand}
             </span>
-            <span className="block text-[11px] text-[#5C534A] tracking-wide">
-              {t.brandSub}
+            <span className="block text-[10px] text-[#7A7770] tracking-widest uppercase mt-0.5">
+              {lang === 'bn' ? 'ই-ইঙ্ক ডিজিটাল পাঠাগার' : 'E-Ink Digital Library'}
             </span>
           </div>
         </Link>
 
-        {/* Desktop Links */}
-        <nav className="hidden lg:flex items-center gap-0.5 shrink-0">
+        {/* Clean Minimal Desktop Links */}
+        <nav className="hidden lg:flex items-center gap-1 shrink-0">
           {navLinks.map((item) => {
             const active =
               item.href === '/'
@@ -97,42 +93,41 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-2.5 py-2 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors flex items-center gap-1 ${
+                className={`px-3 py-1.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   active
-                    ? 'bg-[#EFE7DA] text-[#9E3A24]'
+                    ? 'bg-[#141413] text-white'
                     : item.highlight
-                      ? 'text-[#1B4D3E] hover:bg-[#E9F3EF] font-semibold'
-                      : 'text-[#3D352E] hover:bg-[#F2ECE1]'
+                      ? 'text-[#174236] hover:bg-[#E7F0EC] font-semibold'
+                      : 'text-[#52504A] hover:text-[#141413] hover:bg-[#ECEAE2]'
                 }`}
               >
-                {item.highlight && <Crown className="w-3.5 h-3.5 text-[#A67C2E] shrink-0" />}
+                {item.highlight && <Crown className="w-3.5 h-3.5 text-[#B08943] shrink-0" />}
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        {/* Search + Actions */}
+        {/* Right Controls */}
         <div className="hidden md:flex items-center gap-2 shrink-0">
           <form onSubmit={handleSearch} className="relative hidden xl:block">
-            <Search className="w-3.5 h-3.5 text-[#84796D] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#8C8982] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t.nav.searchPlaceholder}
-              className="w-44 2xl:w-56 pl-8 pr-3 py-1.5 text-xs rounded-full bg-white border border-[#DDD3C4] text-[#1E1915] placeholder:text-[#92867A] focus:outline-none focus:border-[#9E3A24] transition-colors"
+              className="w-44 2xl:w-52 pl-8 pr-3 py-1.5 text-xs rounded-full bg-white border border-[#E2DFD6] text-[#141413] placeholder:text-[#99968E] focus:outline-none focus:border-[#141413] transition-colors"
             />
           </form>
 
-          {/* Language Toggle */}
           <button
             type="button"
             onClick={toggleLang}
             title="Switch Language"
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DDD3C4] bg-white text-xs font-semibold text-[#1E1915] hover:bg-[#F2ECE1] transition-colors cursor-pointer shrink-0"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[#E2DFD6] bg-white text-xs font-semibold text-[#141413] hover:bg-[#ECEAE2] transition-colors cursor-pointer shrink-0"
           >
-            <Globe className="w-3.5 h-3.5 text-[#9E3A24]" />
+            <Globe className="w-3.5 h-3.5 text-[#174236]" />
             <span>{lang === 'bn' ? 'EN' : 'বাংলা'}</span>
           </button>
 
@@ -141,42 +136,42 @@ export function Navbar() {
               {user.isAdmin && (
                 <Link
                   href="/admin"
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1E1915] text-[#FAF7F2] text-xs font-semibold hover:bg-[#332B25] transition-colors whitespace-nowrap"
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#141413] text-white text-xs font-semibold hover:bg-[#2C2C2A] transition-colors whitespace-nowrap"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#E5C17B]" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#D8B46A]" />
                   {lang === 'bn' ? 'অ্যাডমিন' : 'Admin'}
                 </Link>
               )}
               <Link
                 href="/dashboard"
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EFE7DA] text-[#1E1915] text-xs font-semibold hover:bg-[#E4D9C7] transition-colors whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E2DFD6] text-[#141413] text-xs font-semibold hover:bg-[#ECEAE2] transition-colors whitespace-nowrap"
               >
-                <User className="w-3.5 h-3.5 text-[#9E3A24]" />
-                <span className="max-w-[76px] truncate">{user.name.split(' ')[0]}</span>
+                <User className="w-3.5 h-3.5 text-[#174236]" />
+                <span className="max-w-[74px] truncate">{user.name.split(' ')[0]}</span>
                 {user.hasActiveSubscription && (
-                  <span className="px-1.5 py-0.5 rounded bg-[#1B4D3E] text-white text-[10px]">PRO</span>
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#174236] text-white text-[9px] font-bold">PRO</span>
                 )}
               </Link>
               <button
                 type="button"
                 onClick={logout}
                 title={t.nav.logout}
-                className="p-1.5 rounded-lg border border-[#DDD3C4] text-[#5C534A] hover:text-[#9E3A24] hover:bg-white transition-colors cursor-pointer shrink-0"
+                className="p-1.5 rounded-full border border-[#E2DFD6] bg-white text-[#5E5C56] hover:text-[#141413] hover:bg-[#ECEAE2] transition-colors cursor-pointer shrink-0"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-3.5 h-3.5" />
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <Link
                 href="/login"
-                className="px-3 py-1.5 rounded-lg text-sm font-medium text-[#1E1915] hover:bg-[#EFE7DA] transition-colors"
+                className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#141413] hover:bg-[#ECEAE2] transition-colors whitespace-nowrap"
               >
                 {t.nav.login}
               </Link>
               <Link
                 href="/register"
-                className="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-[#9E3A24] text-white hover:bg-[#7F2D1B] transition-colors shadow-xs"
+                className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#141413] text-white hover:bg-[#174236] transition-colors whitespace-nowrap"
               >
                 {t.nav.register}
               </Link>
@@ -184,19 +179,19 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile Toggle */}
         <div className="flex md:hidden items-center gap-2">
           <button
             type="button"
             onClick={toggleLang}
-            className="px-2.5 py-1 rounded-md border border-[#DDD3C4] bg-white text-xs font-semibold"
+            className="px-2.5 py-1 rounded-full border border-[#E2DFD6] bg-white text-xs font-semibold"
           >
             {lang === 'bn' ? 'EN' : 'বাংলা'}
           </button>
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="p-2 rounded-lg text-[#1E1915] hover:bg-[#EFE7DA]"
+            className="p-2 rounded-full text-[#141413] hover:bg-[#ECEAE2]"
             aria-label="Toggle Menu"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -204,17 +199,17 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Menu Drawer */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-[#E5DDD0] bg-[#FAF7F2] px-4 py-4 space-y-3">
+        <div className="md:hidden border-t border-[#E6E3DB] bg-[#F8F7F4] px-4 py-4 space-y-3">
           <form onSubmit={handleSearch} className="relative">
-            <Search className="w-4 h-4 text-[#84796D] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#8C8982] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t.nav.searchPlaceholder}
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-white border border-[#DDD3C4]"
+              className="w-full pl-10 pr-3 py-2 text-sm rounded-full bg-white border border-[#E2DFD6]"
             />
           </form>
           <div className="grid grid-cols-2 gap-1.5">
@@ -223,19 +218,19 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="px-3 py-2 rounded-lg text-sm font-medium bg-white border border-[#E5DDD0] text-[#1E1915]"
+                className="px-3.5 py-2.5 rounded-xl text-sm font-medium bg-white border border-[#E6E3DB] text-[#141413]"
               >
                 {item.label}
               </Link>
             ))}
           </div>
-          <div className="pt-2 border-t border-[#E5DDD0] flex flex-wrap gap-2">
+          <div className="pt-2 border-t border-[#E6E3DB] flex flex-wrap gap-2">
             {user ? (
               <>
                 <Link
                   href="/dashboard"
                   onClick={() => setMobileOpen(false)}
-                  className="flex-1 text-center px-3 py-2 rounded-lg bg-[#1B4D3E] text-white text-sm font-semibold"
+                  className="flex-1 text-center px-3 py-2.5 rounded-full bg-[#174236] text-white text-sm font-semibold"
                 >
                   {t.nav.dashboard}
                 </Link>
@@ -243,7 +238,7 @@ export function Navbar() {
                   <Link
                     href="/admin"
                     onClick={() => setMobileOpen(false)}
-                    className="flex-1 text-center px-3 py-2 rounded-lg bg-[#1E1915] text-white text-sm font-semibold"
+                    className="flex-1 text-center px-3 py-2.5 rounded-full bg-[#141413] text-white text-sm font-semibold"
                   >
                     {t.nav.admin}
                   </Link>
@@ -251,7 +246,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={logout}
-                  className="px-3 py-2 rounded-lg border border-[#DDD3C4] text-sm text-[#9E3A24] font-medium"
+                  className="px-4 py-2.5 rounded-full border border-[#E2DFD6] bg-white text-sm text-[#141413] font-medium"
                 >
                   {t.nav.logout}
                 </button>
@@ -261,14 +256,14 @@ export function Navbar() {
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="flex-1 text-center px-3 py-2 rounded-lg border border-[#DDD3C4] bg-white text-sm font-semibold"
+                  className="flex-1 text-center px-3 py-2.5 rounded-full border border-[#E2DFD6] bg-white text-sm font-semibold"
                 >
                   {t.nav.login}
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="flex-1 text-center px-3 py-2 rounded-lg bg-[#9E3A24] text-white text-sm font-semibold"
+                  className="flex-1 text-center px-3 py-2.5 rounded-full bg-[#141413] text-white text-sm font-semibold"
                 >
                   {t.nav.register}
                 </Link>

@@ -8,10 +8,14 @@ export const dynamic = 'force-dynamic';
 
 export default async function ReaderPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ bookId: string }>;
+  searchParams: Promise<{ mode?: string }>;
 }) {
   const { bookId } = await params;
+  const query = await searchParams;
+
   const book = await prisma.book.findUnique({
     where: { id: bookId },
     include: { author: { select: { name: true, nameBn: true } } },
@@ -40,6 +44,15 @@ export default async function ReaderPage({
       ])
     : [null, [], []];
 
+  const requestedMode =
+    query.mode?.toLowerCase() === 'listen'
+      ? 'LISTEN'
+      : query.mode?.toLowerCase() === 'read'
+        ? 'READ'
+        : progress?.lastMode === 'LISTEN'
+          ? 'LISTEN'
+          : 'READ';
+
   return (
     <PdfReaderClient
       book={{
@@ -51,9 +64,12 @@ export default async function ReaderPage({
         pageCount: book.pageCount,
         authorName: book.author.name,
         authorNameBn: book.author.nameBn,
+        language: book.language,
       }}
       access={access}
       initialPage={progress?.currentPage || 1}
+      initialMode={requestedMode}
+      hasDbProgress={Boolean(progress)}
       initialBookmarks={bookmarks}
       initialNotes={notes.map((n) => ({ ...n, createdAt: n.createdAt.toISOString() }))}
     />

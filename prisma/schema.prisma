@@ -264,15 +264,17 @@ model Book {
 }
 
 model ReadingProgress {
-  id              String    @id @default(uuid()) @db.Uuid
-  userId          String    @map("user_id") @db.Uuid
-  bookId          String    @map("book_id") @db.Uuid
-  currentPage     Int       @default(1) @map("current_page")
-  totalPages      Int       @default(1) @map("total_pages")
-  progressPercent Float     @default(0) @map("progress_percent")
-  readingSeconds  Int       @default(0) @map("reading_seconds")
-  lastReadAt      DateTime  @default(now()) @map("last_read_at")
-  completedAt     DateTime? @map("completed_at")
+  id                 String    @id @default(uuid()) @db.Uuid
+  userId             String    @map("user_id") @db.Uuid
+  bookId             String    @map("book_id") @db.Uuid
+  currentPage        Int       @default(1) @map("current_page")
+  totalPages         Int       @default(1) @map("total_pages")
+  progressPercent    Float     @default(0) @map("progress_percent")
+  readingSeconds     Int       @default(0) @map("reading_seconds")
+  lastMode           String    @default("READ") @map("last_mode") @db.VarChar(16)
+  audioOffsetSeconds Int       @default(0) @map("audio_offset_seconds")
+  lastReadAt         DateTime  @default(now()) @map("last_read_at")
+  completedAt        DateTime? @map("completed_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)

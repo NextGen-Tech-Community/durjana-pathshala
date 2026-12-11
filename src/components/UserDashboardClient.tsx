@@ -285,16 +285,24 @@ export function UserDashboardClient({ data }: { data: DashboardData }) {
                         style={{ width: `${Math.min(100, item.progressPercent)}%` }}
                       />
                     </div>
-                    <div className="flex items-center justify-between text-xs text-[#7D7267]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B6860]">
                       <span>
                         {lang === 'bn' ? 'পৃষ্ঠা' : 'Page'} {item.currentPage}/{item.totalPages} ({Math.round(item.progressPercent)}%)
                       </span>
-                      <Link
-                        href={`/reader/${item.book.id}`}
-                        className="font-bold text-[#9E3A24] hover:underline"
-                      >
-                        {lang === 'bn' ? 'পড়া চালিয়ে যান →' : 'Continue →'}
-                      </Link>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/reader/${item.book.id}?mode=read`}
+                          className="px-2.5 py-1 rounded-full bg-[#141413] text-white font-semibold hover:bg-[#174236]"
+                        >
+                          {lang === 'bn' ? `পড়ুন (পৃ. ${item.currentPage})` : `Read P.${item.currentPage}`}
+                        </Link>
+                        <Link
+                          href={`/reader/${item.book.id}?mode=listen`}
+                          className="px-2.5 py-1 rounded-full bg-[#E7F0EC] text-[#174236] font-semibold hover:bg-[#174236] hover:text-white transition-colors"
+                        >
+                          {lang === 'bn' ? `শুনুন (পৃ. ${item.currentPage})` : `Listen P.${item.currentPage}`}
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </div>

@@ -13,6 +13,8 @@ import {
   Lock,
   CheckCircle2,
   User,
+  Headphones,
+  RefreshCw,
 } from 'lucide-react';
 import { useApp } from './AppProvider';
 import { pickLang } from '@/lib/i18n';
@@ -49,6 +51,12 @@ interface BookDetailProps {
     publisher: { name: string; nameBn: string } | null;
   };
   access: { canRead: boolean; canDownload: boolean; reason: string };
+  savedProgress: {
+    currentPage: number;
+    totalPages: number;
+    progressPercent: number;
+    lastMode: string;
+  } | null;
   initialFavorited: boolean;
   initialReviews: ReviewItem[];
   relatedBooks: BookCardItem[];
@@ -57,6 +65,7 @@ interface BookDetailProps {
 export function BookDetailClient({
   book,
   access,
+  savedProgress,
   initialFavorited,
   initialReviews,
   relatedBooks,
@@ -73,6 +82,7 @@ export function BookDetailClient({
   const desc = pickLang(lang, book.description, book.descriptionBn);
   const authorName = pickLang(lang, book.author.name, book.author.nameBn);
   const categoryName = pickLang(lang, book.category.name, book.category.nameBn);
+  const resumePage = savedProgress && savedProgress.currentPage > 1 ? savedProgress.currentPage : null;
 
   const avgRating =
     reviews.length > 0
@@ -120,66 +130,66 @@ export function BookDetailClient({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-14">
-      {/* Main Hero Card */}
-      <div className="paper-card rounded-2xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+      {/* Minimalist Architectural Book Showcase */}
+      <div className="paper-card rounded-3xl p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
         {/* Book Cover */}
         <div className="lg:col-span-4 flex flex-col items-center">
-          <div className="w-full max-w-[290px] aspect-[3/4] rounded-xl overflow-hidden book-spine bg-[#E5DDD0]">
+          <div className="w-full max-w-[270px] aspect-[2/3] book-cover-3d overflow-hidden bg-[#E8E5DD]">
             <img src={book.coverImage} alt={title} className="w-full h-full object-cover" />
           </div>
-          <div className="mt-4 flex items-center gap-4 text-xs text-[#5C534A]">
-            <span className="flex items-center gap-1">
-              <FileText className="w-3.5 h-3.5 text-[#9E3A24]" />
+          <div className="mt-5 flex items-center gap-5 text-xs text-[#6B6860]">
+            <span className="flex items-center gap-1.5">
+              <FileText className="w-3.5 h-3.5 text-[#174236]" />
               {toBnNumber(book.pageCount, lang)} {t.sections.pages}
             </span>
-            <span className="flex items-center gap-1">
-              <Eye className="w-3.5 h-3.5 text-[#1B4D3E]" />
+            <span className="flex items-center gap-1.5">
+              <Eye className="w-3.5 h-3.5 text-[#141413]" />
               {toBnNumber(book.viewsCount, lang)}
             </span>
             <span className="flex items-center gap-1">
-              <Star className="w-3.5 h-3.5 text-[#A67C2E] fill-current" />
+              <Star className="w-3.5 h-3.5 text-[#B08943] fill-current" />
               {avgRating}
             </span>
           </div>
         </div>
 
-        {/* Details & Actions */}
+        {/* Details & Unified Read/Listen Sync Controls */}
         <div className="lg:col-span-8 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={`/books?category=${book.category.slug}`}
-                className="px-3 py-1 rounded-md bg-[#F2ECE1] text-[#5C534A] text-xs font-semibold hover:text-[#9E3A24]"
+                className="px-3 py-1 rounded-full bg-[#ECEAE2] text-[#52504A] text-xs font-semibold hover:bg-[#141413] hover:text-white transition-colors"
               >
                 {categoryName}
               </Link>
               {book.bookType === 'FREE' ? (
-                <span className="px-3 py-1 rounded-md bg-[#E9F3EF] text-[#1B4D3E] text-xs font-bold">
+                <span className="px-3 py-1 rounded-full bg-[#E7F0EC] text-[#174236] text-xs font-bold">
                   {t.sections.free} PDF
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-[#FBF4E4] text-[#A67C2E] text-xs font-bold">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#141413] text-[#D8B46A] text-xs font-bold">
                   <Crown className="w-3.5 h-3.5" />
-                  {lang === 'bn' ? 'প্রিমিয়াম (৳২০/মাস পাসে আনলক)' : 'Premium (Included in ৳20/mo Pass)'}
+                  {lang === 'bn' ? 'প্রো মেম্বারশিপ (৳২০/মাস)' : 'Pro Pass (৳20/mo)'}
                 </span>
               )}
             </div>
 
             <div>
-              <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#1E1915] leading-tight">
+              <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#141413] leading-tight">
                 {title}
               </h1>
               {lang === 'bn' && book.title !== book.titleBn && (
-                <p className="text-sm text-[#7D7267] mt-1">{book.title}</p>
+                <p className="text-sm text-[#7D7A72] mt-1">{book.title}</p>
               )}
-              <p className="text-base text-[#5C534A] mt-2 font-medium">
-                {lang === 'bn' ? 'লেখক:' : 'Author:'}{' '}
-                <span className="text-[#1E1915] font-semibold">{authorName}</span>
+              <p className="text-base text-[#5E5C56] mt-2 font-medium">
+                {lang === 'bn' ? 'লেখক:' : 'By'}{' '}
+                <span className="text-[#141413] font-semibold">{authorName}</span>
                 {book.publisher && (
                   <>
                     {' · '}
-                    <span className="text-[#7D7267]">
+                    <span className="text-[#7D7A72]">
                       {pickLang(lang, book.publisher.name, book.publisher.nameBn)}
                     </span>
                   </>
@@ -187,40 +197,66 @@ export function BookDetailClient({
               </p>
             </div>
 
-            <p className="text-base text-[#3D352E] leading-relaxed whitespace-pre-line">{desc}</p>
+            <p className="text-base text-[#3F3E3A] leading-relaxed whitespace-pre-line">{desc}</p>
+
+            {/* Unified Read + Listen Sync Progress Pill */}
+            {resumePage && (
+              <div className="rounded-2xl eink-matte-paper border border-[#DDDAD0] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-[#174236] text-white flex items-center justify-center shrink-0">
+                    <RefreshCw className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-[#141413]">
+                      {lang === 'bn'
+                        ? `সর্বশেষ অবস্থান সংরক্ষিত: পৃষ্ঠা ${toBnNumber(resumePage, 'bn')} / ${toBnNumber(savedProgress?.totalPages || book.pageCount, 'bn')}`
+                        : `Synced Position: Page ${resumePage} of ${savedProgress?.totalPages || book.pageCount}`}
+                    </p>
+                    <p className="text-[11px] text-[#5E5C56]">
+                      {lang === 'bn'
+                        ? 'আপনি ঠিক এই পৃষ্ঠা থেকেই ই-ইঙ্কে পড়তে অথবা অডিও শুনতে পারবেন।'
+                        : 'Resume reading on E-Ink or start listening aloud right from this exact page.'}
+                    </p>
+                  </div>
+                </div>
+                <span className="text-xs font-mono font-bold text-[#174236]">
+                  {Math.round(savedProgress?.progressPercent || 0)}%
+                </span>
+              </div>
+            )}
 
             {/* Access Policy Status Banner */}
             {access.canRead ? (
-              <div className="rounded-xl bg-[#E9F3EF] border border-[#C6DFD5] p-4 flex items-center gap-3 text-sm text-[#1B4D3E]">
+              <div className="rounded-2xl bg-[#E7F0EC] border border-[#C6DCD3] p-4 flex items-center gap-3 text-sm text-[#174236]">
                 <CheckCircle2 className="w-5 h-5 shrink-0" />
                 <span>
                   {book.bookType === 'FREE'
                     ? lang === 'bn'
-                      ? 'এই বইটি সম্পূর্ণ ফ্রি — এখনই অনলাইনে পড়ুন বা PDF ডাউনলোড করুন।'
-                      : 'This book is Free — read online or download PDF immediately.'
+                      ? 'এই বইটি সম্পূর্ণ ফ্রি — ম্যাগনেটিক ই-ইঙ্ক ডিসপ্লেতে পড়ুন, শুনুন বা PDF ডাউনলোড করুন।'
+                      : 'Free access — read in Magnetic E-Ink, listen with page sync, or download PDF.'
                     : lang === 'bn'
-                      ? 'আপনার সক্রিয় সাবস্ক্রিপশনের মাধ্যমে এই প্রিমিয়াম বইটি আনলক করা হয়েছে!'
-                      : 'Unlocked with your active Reader Pass! Read online or download PDF.'}
+                      ? 'আপনার সক্রিয় সাবস্ক্রিপশনের মাধ্যমে প্রিমিয়াম অ্যাক্সেস আনলকড!'
+                      : 'Unlocked with your active Reader Pass!'}
                 </span>
               </div>
             ) : (
-              <div className="rounded-xl bg-[#FBF4E4] border border-[#EAD9B0] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-start gap-3 text-sm text-[#6E5118]">
-                  <Lock className="w-5 h-5 shrink-0 mt-0.5 text-[#A67C2E]" />
+              <div className="rounded-2xl bg-[#141413] text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3 text-sm">
+                  <Lock className="w-5 h-5 shrink-0 mt-0.5 text-[#D8B46A]" />
                   <div>
                     <p className="font-bold">
                       {lang === 'bn' ? 'প্রিমিয়াম সাবস্ক্রিপশন প্রয়োজন' : 'Monthly Reader Pass Required'}
                     </p>
-                    <p className="text-xs mt-0.5">
+                    <p className="text-xs text-[#B5B2A8] mt-0.5">
                       {lang === 'bn'
-                        ? 'মাসিক মাত্র ৳২০ সাবস্ক্রিপশন নিলেই এই বইসহ সকল প্রিমিয়াম PDF, অডিওবুক ও পডকাস্ট আনলক হবে।'
-                        : 'Subscribe for just ৳20/month to unlock this book and the entire premium catalog.'}
+                        ? 'মাসিক মাত্র ৳২০ সাবস্ক্রিপশন নিলেই সকল প্রিমিয়াম বই, ই-ইঙ্ক রিডার ও অডিও সিঙ্ক আনলক হবে।'
+                        : 'Subscribe for just ৳20/month to unlock all premium books and audio sync.'}
                     </p>
                   </div>
                 </div>
                 <Link
                   href="/pricing"
-                  className="px-4 py-2 rounded-lg bg-[#9E3A24] text-white text-xs font-bold hover:bg-[#7F2D1B] shrink-0 text-center"
+                  className="px-5 py-2.5 rounded-full bg-[#D8B46A] text-[#141413] text-xs font-bold hover:bg-[#E7C680] shrink-0 text-center"
                 >
                   {lang === 'bn' ? '৳২০/মাস আনলক করুন' : 'Unlock ৳20/mo'}
                 </Link>
@@ -229,20 +265,41 @@ export function BookDetailClient({
           </div>
 
           {/* Primary Action Buttons */}
-          <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#EFE8DC]">
+          <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#ECEAE2]">
             {access.canRead ? (
               <>
                 <Link
-                  href={`/reader/${book.id}`}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#9E3A24] text-white text-sm font-bold hover:bg-[#7F2D1B] transition-colors shadow-xs"
+                  href={`/reader/${book.id}?mode=read`}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#141413] text-white text-sm font-bold hover:bg-[#174236] transition-colors shadow-xs"
                 >
                   <BookOpen className="w-4 h-4" />
-                  {t.sections.readNow}
+                  {resumePage
+                    ? lang === 'bn'
+                      ? `পৃষ্ঠা ${toBnNumber(resumePage, 'bn')} থেকে পড়ুন`
+                      : `Continue Reading (P.${resumePage})`
+                    : lang === 'bn'
+                      ? 'ই-ইঙ্ক রিডারে পড়ুন'
+                      : 'Read in E-Ink'}
                 </Link>
+
+                <Link
+                  href={`/reader/${book.id}?mode=listen`}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#174236] text-white text-sm font-bold hover:bg-[#103128] transition-colors shadow-xs"
+                >
+                  <Headphones className="w-4 h-4" />
+                  {resumePage
+                    ? lang === 'bn'
+                      ? `পৃষ্ঠা ${toBnNumber(resumePage, 'bn')} থেকে শুনুন`
+                      : `Listen from P.${resumePage}`
+                    : lang === 'bn'
+                      ? 'শুনুন (অডিও সিঙ্ক)'
+                      : 'Listen (Audio Sync)'}
+                </Link>
+
                 {access.canDownload && (
                   <a
                     href={`/api/v1/reader/${book.id}/pdf?download=1`}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#1B4D3E] text-white text-sm font-semibold hover:bg-[#143B2F] transition-colors"
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white border border-[#DDDAD0] text-[#141413] text-sm font-semibold hover:bg-[#ECEAE2] transition-colors"
                   >
                     <Download className="w-4 h-4" />
                     {t.sections.downloadPdf}
@@ -252,9 +309,9 @@ export function BookDetailClient({
             ) : (
               <Link
                 href="/pricing"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#9E3A24] text-white text-sm font-bold hover:bg-[#7F2D1B] transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#174236] text-white text-sm font-bold hover:bg-[#103128] transition-colors"
               >
-                <Crown className="w-4 h-4 text-[#F5D487]" />
+                <Crown className="w-4 h-4 text-[#D8B46A]" />
                 {t.reader.unlockBtn}
               </Link>
             )}
@@ -262,20 +319,16 @@ export function BookDetailClient({
             <button
               type="button"
               onClick={toggleFavorite}
-              className={`inline-flex items-center gap-2 px-4 py-3 rounded-xl border text-sm font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-3 rounded-full border text-sm font-semibold transition-colors cursor-pointer ${
                 favorited
-                  ? 'bg-[#FCECE9] border-[#E8BEB4] text-[#9E3A24]'
-                  : 'bg-white border-[#DDD3C4] text-[#3D352E] hover:bg-[#F2ECE1]'
+                  ? 'bg-[#141413] border-[#141413] text-[#D8B46A]'
+                  : 'bg-white border-[#DDDAD0] text-[#52504A] hover:bg-[#ECEAE2]'
               }`}
             >
               <Heart className={`w-4 h-4 ${favorited ? 'fill-current' : ''}`} />
               {favorited
-                ? lang === 'bn'
-                  ? 'পছন্দের তালিকায় আছে'
-                  : 'Saved'
-                : lang === 'bn'
-                  ? 'পছন্দ করুন'
-                  : 'Favorite'}
+                ? lang === 'bn' ? 'সংরক্ষিত' : 'Saved'
+                : lang === 'bn' ? 'পছন্দ করুন' : 'Save'}
             </button>
           </div>
         </div>
@@ -283,24 +336,15 @@ export function BookDetailClient({
 
       {/* Reviews Section */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-5 paper-card rounded-2xl p-6 space-y-4">
-          <h2 className="font-editorial text-xl font-bold text-[#1E1915]">
+        <div className="lg:col-span-5 paper-card rounded-3xl p-6 space-y-4">
+          <h2 className="font-editorial text-xl font-bold text-[#141413]">
             {lang === 'bn' ? 'আপনার মতামত লিখুন' : 'Write a Reader Review'}
           </h2>
           <form onSubmit={submitReview} className="space-y-4">
             <div className="flex items-center gap-1.5">
               {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  onClick={() => setRating(star)}
-                  className="p-1 cursor-pointer"
-                >
-                  <Star
-                    className={`w-6 h-6 ${
-                      star <= rating ? 'text-[#A67C2E] fill-current' : 'text-[#D6CCBE]'
-                    }`}
-                  />
+                <button key={star} type="button" onClick={() => setRating(star)} className="p-1 cursor-pointer">
+                  <Star className={`w-5 h-5 ${star <= rating ? 'text-[#B08943] fill-current' : 'text-[#D6D2C7]'}`} />
                 </button>
               ))}
             </div>
@@ -308,65 +352,58 @@ export function BookDetailClient({
               rows={3}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder={
-                lang === 'bn' ? 'বইটি পড়ে আপনার কেমন লাগলো?' : 'Share what you thought about this book...'
-              }
-              className="w-full p-3 rounded-xl bg-[#FAF7F2] border border-[#DDD3C4] text-sm focus:outline-none focus:border-[#9E3A24]"
+              placeholder={lang === 'bn' ? 'বইটি পড়ে আপনার কেমন লাগলো?' : 'Share your thoughts about this book...'}
+              className="w-full p-3.5 rounded-2xl bg-[#F8F7F4] border border-[#E2DFD6] text-sm focus:outline-none focus:border-[#141413]"
               required
             />
-            {msg && <p className="text-xs text-[#1B4D3E] font-medium">{msg}</p>}
+            {msg && <p className="text-xs text-[#174236] font-semibold">{msg}</p>}
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2.5 rounded-xl bg-[#1E1915] text-white text-sm font-semibold hover:bg-[#332B24] disabled:opacity-50 cursor-pointer"
+              className="px-6 py-2.5 rounded-full bg-[#141413] text-white text-sm font-semibold hover:bg-[#174236] disabled:opacity-50 cursor-pointer"
             >
-              {submitting
-                ? '...'
-                : lang === 'bn'
-                  ? 'রিভিউ জমা দিন'
-                  : 'Submit Review'}
+              {submitting ? '...' : lang === 'bn' ? 'রিভিউ জমা দিন' : 'Submit Review'}
             </button>
           </form>
         </div>
 
         <div className="lg:col-span-7 space-y-4">
-          <h2 className="font-editorial text-xl font-bold text-[#1E1915]">
+          <h2 className="font-editorial text-xl font-bold text-[#141413]">
             {lang === 'bn' ? `পাঠক রিভিউ (${toBnNumber(reviews.length, 'bn')})` : `Reader Reviews (${reviews.length})`}
           </h2>
           {reviews.length === 0 ? (
-            <div className="paper-card rounded-2xl p-8 text-center text-sm text-[#7D7267]">
-              {lang === 'bn' ? 'এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি আপনিই দিন!' : 'No reviews yet. Be the first to review!'}
+            <div className="paper-card rounded-3xl p-8 text-center text-sm text-[#7D7A72]">
+              {lang === 'bn' ? 'এখনো কোনো রিভিউ নেই।' : 'No reviews yet.'}
             </div>
           ) : (
             reviews.map((rev) => (
-              <div key={rev.id} className="paper-card rounded-xl p-5 space-y-2">
+              <div key={rev.id} className="paper-card rounded-2xl p-5 space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-[#EFE7DA] flex items-center justify-center text-[#9E3A24]">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-full bg-[#ECEAE2] flex items-center justify-center text-[#141413]">
                       <User className="w-4 h-4" />
                     </div>
-                    <span className="font-semibold text-sm text-[#1E1915]">{rev.user.name}</span>
+                    <span className="font-semibold text-sm text-[#141413]">{rev.user.name}</span>
                   </div>
-                  <div className="flex items-center gap-0.5 text-[#A67C2E]">
+                  <div className="flex items-center gap-0.5 text-[#B08943]">
                     {Array.from({ length: rev.rating }).map((_, idx) => (
                       <Star key={idx} className="w-3.5 h-3.5 fill-current" />
                     ))}
                   </div>
                 </div>
-                <p className="text-sm text-[#3D352E] leading-relaxed">{rev.comment}</p>
+                <p className="text-sm text-[#3F3E3A] leading-relaxed">{rev.comment}</p>
               </div>
             ))
           )}
         </div>
       </section>
 
-      {/* Related Books */}
       {relatedBooks.length > 0 && (
-        <section className="space-y-5">
-          <h2 className="font-editorial text-2xl font-bold text-[#1E1915]">
+        <section className="space-y-6">
+          <h2 className="font-editorial text-2xl font-bold text-[#141413]">
             {lang === 'bn' ? 'সম্পর্কিত আরও বই' : 'Related Books'}
           </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
             {relatedBooks.map((rb) => (
               <BookCard key={rb.id} book={rb} />
             ))}

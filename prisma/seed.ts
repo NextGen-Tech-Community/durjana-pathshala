@@ -141,7 +141,23 @@ async function storePdfInDb(filename: string, buffer: Buffer, uploadedById: stri
   const existing = await prisma.storedFile.findFirst({
     where: { filename, category: 'PDF', isComplete: true },
   });
-  if (existing) return existing.id;
+  if (existing) {
+    if (existing.size === buffer.length) return existing.id;
+    await prisma.storedFileChunk.deleteMany({ where: { fileId: existing.id } });
+    await prisma.storedFile.update({
+      where: { id: existing.id },
+      data: {
+        size: buffer.length,
+        chunks: {
+          create: {
+            chunkIndex: 0,
+            data: new Uint8Array(buffer),
+          },
+        },
+      },
+    });
+    return existing.id;
+  }
 
   const file = await prisma.storedFile.create({
     data: {
