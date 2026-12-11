@@ -5,6 +5,14 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   serverExternalPackages: ['pdf-lib', 'bcryptjs'],
+  turbopack: {
+    rules: {
+      '*.css': {
+        loaders: ['@tailwindcss/turbopack'],
+        as: '*.css',
+      },
+    },
+  },
 };
 
 export default nextConfig;

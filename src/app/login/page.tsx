@@ -2,13 +2,11 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { BookOpen, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
 
 export default function LoginPage() {
   const { lang, refreshUser } = useApp();
-  const router = useRouter();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -30,13 +28,12 @@ export default function LoginPage() {
       const params = new URLSearchParams(window.location.search);
       const next = params.get('next');
       if (next) {
-        router.push(next);
+        window.location.href = next;
       } else if (data.user.role === 'ADMIN' || data.user.role === 'SUPER_ADMIN') {
-        router.push('/admin');
+        window.location.href = '/admin';
       } else {
-        router.push('/dashboard');
+        window.location.href = '/dashboard';
       }
-      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
