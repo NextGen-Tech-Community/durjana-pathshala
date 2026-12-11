@@ -87,7 +87,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Links */}
-        <nav className="hidden lg:flex items-center gap-1">
+        <nav className="hidden lg:flex items-center gap-0.5 shrink-0">
           {navLinks.map((item) => {
             const active =
               item.href === '/'
@@ -97,7 +97,7 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                className={`px-2.5 py-2 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors flex items-center gap-1 ${
                   active
                     ? 'bg-[#EFE7DA] text-[#9E3A24]'
                     : item.highlight
@@ -105,7 +105,7 @@ export function Navbar() {
                       : 'text-[#3D352E] hover:bg-[#F2ECE1]'
                 }`}
               >
-                {item.highlight && <Crown className="w-3.5 h-3.5 text-[#A67C2E]" />}
+                {item.highlight && <Crown className="w-3.5 h-3.5 text-[#A67C2E] shrink-0" />}
                 {item.label}
               </Link>
             );
@@ -113,15 +113,15 @@ export function Navbar() {
         </nav>
 
         {/* Search + Actions */}
-        <div className="hidden md:flex items-center gap-2.5">
-          <form onSubmit={handleSearch} className="relative">
-            <Search className="w-4 h-4 text-[#84796D] absolute left-3 top-1/2 -translate-y-1/2" />
+        <div className="hidden md:flex items-center gap-2 shrink-0">
+          <form onSubmit={handleSearch} className="relative hidden xl:block">
+            <Search className="w-3.5 h-3.5 text-[#84796D] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t.nav.searchPlaceholder}
-              className="w-48 xl:w-60 pl-9 pr-3 py-1.5 text-sm rounded-full bg-white border border-[#DDD3C4] text-[#1E1915] placeholder:text-[#92867A] focus:outline-none focus:border-[#9E3A24] transition-colors"
+              className="w-44 2xl:w-56 pl-8 pr-3 py-1.5 text-xs rounded-full bg-white border border-[#DDD3C4] text-[#1E1915] placeholder:text-[#92867A] focus:outline-none focus:border-[#9E3A24] transition-colors"
             />
           </form>
 
@@ -130,29 +130,29 @@ export function Navbar() {
             type="button"
             onClick={toggleLang}
             title="Switch Language"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#DDD3C4] bg-white text-xs font-semibold text-[#1E1915] hover:bg-[#F2ECE1] transition-colors cursor-pointer"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DDD3C4] bg-white text-xs font-semibold text-[#1E1915] hover:bg-[#F2ECE1] transition-colors cursor-pointer shrink-0"
           >
             <Globe className="w-3.5 h-3.5 text-[#9E3A24]" />
             <span>{lang === 'bn' ? 'EN' : 'বাংলা'}</span>
           </button>
 
           {user ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 shrink-0">
               {user.isAdmin && (
                 <Link
                   href="/admin"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E1915] text-[#FAF7F2] text-xs font-semibold hover:bg-[#332B25] transition-colors"
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1E1915] text-[#FAF7F2] text-xs font-semibold hover:bg-[#332B25] transition-colors whitespace-nowrap"
                 >
                   <ShieldCheck className="w-3.5 h-3.5 text-[#E5C17B]" />
-                  {t.nav.admin}
+                  {lang === 'bn' ? 'অ্যাডমিন' : 'Admin'}
                 </Link>
               )}
               <Link
                 href="/dashboard"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFE7DA] text-[#1E1915] text-xs font-semibold hover:bg-[#E4D9C7] transition-colors"
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EFE7DA] text-[#1E1915] text-xs font-semibold hover:bg-[#E4D9C7] transition-colors whitespace-nowrap"
               >
                 <User className="w-3.5 h-3.5 text-[#9E3A24]" />
-                <span className="max-w-[96px] truncate">{user.name.split(' ')[0]}</span>
+                <span className="max-w-[76px] truncate">{user.name.split(' ')[0]}</span>
                 {user.hasActiveSubscription && (
                   <span className="px-1.5 py-0.5 rounded bg-[#1B4D3E] text-white text-[10px]">PRO</span>
                 )}
@@ -161,7 +161,7 @@ export function Navbar() {
                 type="button"
                 onClick={logout}
                 title={t.nav.logout}
-                className="p-1.5 rounded-lg border border-[#DDD3C4] text-[#5C534A] hover:text-[#9E3A24] hover:bg-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg border border-[#DDD3C4] text-[#5C534A] hover:text-[#9E3A24] hover:bg-white transition-colors cursor-pointer shrink-0"
               >
                 <LogOut className="w-4 h-4" />
               </button>
