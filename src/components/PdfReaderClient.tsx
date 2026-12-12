@@ -134,6 +134,9 @@ export function PdfReaderClient({
   const title = pickLang(lang, book.title, book.titleBn);
   const isCurrentBookmarked = bookmarks.some((b) => b.pageNumber === pageNumber);
 
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingSecRef = useRef(0);
+
   // Persist unified Read + Listen progress immediately to Neon DB + localStorage
   const persistProgress = useCallback(
     (targetPage: number, targetTotal: number, targetMode: ReaderMode, addSec = 5) => {
@@ -158,25 +161,31 @@ export function PdfReaderClient({
 
       if (!user) return;
       setSyncBadge('saving');
-      fetch('/api/v1/reading-progress', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        keepalive: true,
-        body: JSON.stringify({
-          bookId: book.id,
-          currentPage: safePage,
-          totalPages: targetTotal,
-          lastMode: targetMode,
-          addSeconds: addSec,
-        }),
-      })
-        .then((r) => {
-          if (r.ok) {
-            setSyncBadge('saved');
-            setTimeout(() => setSyncBadge('idle'), 1600);
-          }
+      pendingSecRef.current += addSec;
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = setTimeout(() => {
+        const secs = pendingSecRef.current;
+        pendingSecRef.current = 0;
+        fetch('/api/v1/reading-progress', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({
+            bookId: book.id,
+            currentPage: safePage,
+            totalPages: targetTotal,
+            lastMode: targetMode,
+            addSeconds: secs,
+          }),
         })
-        .catch(() => setSyncBadge('idle'));
+          .then((r) => {
+            if (r.ok) {
+              setSyncBadge('saved');
+              setTimeout(() => setSyncBadge('idle'), 1600);
+            }
+          })
+          .catch(() => setSyncBadge('idle'));
+      }, 350);
     },
     [access.canRead, book.id, user]
   );

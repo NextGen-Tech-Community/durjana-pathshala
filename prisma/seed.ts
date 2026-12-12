@@ -476,6 +476,20 @@ async function main() {
             'Reading is itself a ferry crossing: it carries a quiet mind from one shore of understanding to another, leaving behind a trail of light upon the dark water.',
           ],
         },
+        ...Array.from({ length: 28 }, (_, i) => {
+          const n = i + 4;
+          const places = ['Rajbari', 'Kushtia', 'Pabna', 'Manikganj', 'Faridpur', 'Shariatpur', 'Chandpur'];
+          const place = places[i % places.length];
+          return {
+            heading: `Chapter ${n}: The Crossing near ${place}`,
+            paragraphs: [
+              `Page ${n + 1}. On the ${n}th evening of his journey, Hafiz guided the boat past the sandbanks of ${place}. The river was calm, and the sky held the soft grey color of an old slate.`,
+              `He opened another letter from the oilskin parcel and read its address twice. Each name reminded him that every village along the Padma kept its own quiet history, waiting for someone to listen.`,
+              `Children ran along the bank waving at the boat, and an old woman offered him warm rice and lentils. He thanked her, promising to return before the next monsoon with news from distant shores.`,
+              `When the lanterns were lit, Hafiz wrote a short note in his diary: chapter ${n} of the journey is complete. Tomorrow the current would carry him further, one page at a time.`,
+            ],
+          };
+        }),
       ],
     },
     {
