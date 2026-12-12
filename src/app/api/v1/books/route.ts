@@ -36,14 +36,16 @@ export async function GET(req: Request) {
     if (featured) {
       where.isFeatured = true;
     }
+    const isUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+
     if (category) {
-      where.category = { OR: [{ slug: category }, { id: category }] };
+      where.category = isUuid(category) ? { id: category } : { slug: category };
     }
     if (subcategory) {
       where.subcategory = subcategory;
     }
     if (author) {
-      where.author = { OR: [{ slug: author }, { id: author }] };
+      where.author = isUuid(author) ? { id: author } : { slug: author };
     }
     if (language && ['bn', 'en', 'ar', 'mixed'].includes(language)) {
       where.language = language;

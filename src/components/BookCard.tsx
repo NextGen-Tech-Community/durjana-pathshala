@@ -32,8 +32,18 @@ export function BookCard({ book }: { book: BookCardItem }) {
       <div className="relative">
         <Link href={`/book/${book.slug}`} className="block aspect-[2/3] book-cover-3d overflow-hidden bg-[#E8E5DD]">
           <img
-            src={book.coverImage || '/covers/cover-novel-river.jpg'}
+            src={book.coverImage || '/covers/cover-poetry-bengal.svg'}
             alt={title}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (!img.dataset.fallback) {
+                img.dataset.fallback = '1';
+                img.src = '/covers/cover-poetry-bengal.svg';
+              }
+            }}
             className="w-full h-full object-cover"
           />
 

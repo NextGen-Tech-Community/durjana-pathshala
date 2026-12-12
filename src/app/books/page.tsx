@@ -102,11 +102,12 @@ export default async function BooksPage({
   const sort = params.sort || 'latest';
   const page = Math.max(1, Number(params.page || 1));
 
+  const isUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
   const where: Prisma.BookWhereInput = { status: PublishStatus.PUBLISHED };
   if (type) where.bookType = type as ContentAccessType;
-  if (category) where.category = { OR: [{ slug: category }, { id: category }] };
+  if (category) where.category = isUuid(category) ? { id: category } : { slug: category };
   if (subcategory) where.subcategory = subcategory;
-  if (author) where.author = { OR: [{ slug: author }, { id: author }] };
+  if (author) where.author = isUuid(author) ? { id: author } : { slug: author };
   if (language && ['bn', 'en', 'ar', 'mixed'].includes(language)) where.language = language;
   if (q) {
     where.OR = [
