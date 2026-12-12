@@ -75,6 +75,9 @@ export async function POST(req: Request) {
           ? '/covers/cover-career-study.svg'
           : '/covers/cover-poetry-bengal.svg';
 
+    const sourceName = String(body.sourceName || '').trim().slice(0, 200) || null;
+    const sourceUrl = String(body.sourceUrl || '').trim().slice(0, 500) || null;
+
     const book = await prisma.book.create({
       data: {
         title,
@@ -90,6 +93,9 @@ export async function POST(req: Request) {
         pageCount,
         isDownloadable: true,
         isReadableOnline: true,
+        copyrightStatus: sourceName ? `Collected (Free Online): ${sourceName}` : 'Original / Author Uploaded',
+        sourceName,
+        sourceUrl,
         status: PublishStatus.PUBLISHED,
         categoryId,
         authorId: author.id,

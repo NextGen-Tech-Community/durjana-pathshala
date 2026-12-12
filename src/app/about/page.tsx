@@ -33,7 +33,7 @@ export default function AboutPage() {
     <div className="max-w-4xl mx-auto px-4 py-12 space-y-12">
       <section className="paper-card rounded-2xl p-8 sm:p-10 space-y-5">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-[#9E3A24] text-white flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-[#174236] text-white flex items-center justify-center">
             <BookOpen className="w-6 h-6" />
           </div>
           <div>
@@ -67,7 +67,7 @@ export default function AboutPage() {
             </p>
           </div>
           <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E5DDD0]">
-            <ShieldCheck className="w-5 h-5 text-[#9E3A24] mb-2" />
+            <ShieldCheck className="w-5 h-5 text-[#174236] mb-2" />
             <h3 className="font-bold text-sm">{lang === 'bn' ? 'নিরাপদ ও দ্রুত রিডার' : 'Secure Web Reader'}</h3>
             <p className="text-xs text-[#5C534A] mt-1">
               {lang === 'bn' ? 'নাইট মোড, শব্দ খোঁজা, বুকমার্ক ও নোটস।' : 'Night mode, in-PDF search, bookmarks & notes.'}
@@ -78,7 +78,7 @@ export default function AboutPage() {
 
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <HelpCircle className="w-5 h-5 text-[#9E3A24]" />
+          <HelpCircle className="w-5 h-5 text-[#174236]" />
           <h2 className="font-editorial text-2xl font-bold text-[#1E1915]">
             {lang === 'bn' ? 'সাধারণ জিজ্ঞাসা (FAQ)' : 'Frequently Asked Questions'}
           </h2>

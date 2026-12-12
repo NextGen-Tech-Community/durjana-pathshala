@@ -45,7 +45,7 @@ export default function LoginPage() {
     <div className="max-w-md mx-auto px-4 py-14">
       <div className="paper-card rounded-2xl p-7 sm:p-9 space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-xl bg-[#9E3A24] text-white flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-xl bg-[#174236] text-white flex items-center justify-center mx-auto">
             <BookOpen className="w-6 h-6" />
           </div>
           <h1 className="font-editorial text-2xl font-bold text-[#1E1915]">
@@ -71,7 +71,7 @@ export default function LoginPage() {
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="you@example.com / 017..."
-                className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DDD3C4] text-sm focus:outline-none focus:border-[#9E3A24]"
+                className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DDD3C4] text-sm focus:outline-none focus:border-[#174236]"
               />
             </div>
           </div>
@@ -88,7 +88,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DDD3C4] text-sm focus:outline-none focus:border-[#9E3A24]"
+                className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DDD3C4] text-sm focus:outline-none focus:border-[#174236]"
               />
             </div>
           </div>
@@ -98,7 +98,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-xl bg-[#9E3A24] text-white font-bold text-sm hover:bg-[#7F2D1B] transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full py-3 rounded-xl bg-[#174236] text-white font-bold text-sm hover:bg-[#103128] transition-colors disabled:opacity-50 cursor-pointer"
           >
             {loading ? '...' : lang === 'bn' ? 'লগইন করুন' : 'Sign In'}
           </button>
@@ -137,7 +137,7 @@ export default function LoginPage() {
 
         <p className="text-center text-xs text-[#5C534A]">
           {lang === 'bn' ? 'অ্যাকাউন্ট নেই?' : 'New to Durjana Pathshala?'}{' '}
-          <Link href="/register" className="text-[#9E3A24] font-bold hover:underline">
+          <Link href="/register" className="text-[#174236] font-bold hover:underline">
             {lang === 'bn' ? 'নিবন্ধন করুন' : 'Create Account'}
           </Link>
         </p>

@@ -526,6 +526,82 @@ export function HomeClient({
         </div>
       </section>
 
+      {/* Eye-Catching Earn by Reading & Publishing Showcase */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="paper-card rounded-3xl p-7 sm:p-10 border border-[#DFDCD2] bg-gradient-to-br from-[#FBF9F4] via-[#F4F2EA] to-[#E9F1ED] space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-2 max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#174236] text-white text-[11px] font-bold tracking-wide">
+                ✦ {lang === 'bn' ? 'পড়ে ও লিখে আয় করুন' : 'Read & Publish to Earn'}
+              </span>
+              <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#141413]">
+                {lang === 'bn'
+                  ? 'বই পড়লেও আয়, আপলোড করলেও আয় — ৳৫০ হলেই বিকাশ/নগদে উইথড্র'
+                  : 'Earn by Reading or Publishing — Withdraw via bKash/Nagad at ৳50'}
+              </h2>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <Link
+                href="/upload"
+                className="px-5 py-2.5 rounded-full bg-[#141413] text-white text-xs font-bold hover:bg-[#174236] transition-colors"
+              >
+                {lang === 'bn' ? 'বই আপলোড করুন' : 'Upload Book'}
+              </Link>
+              <Link
+                href="/dashboard"
+                className="px-5 py-2.5 rounded-full bg-white border border-[#D8D4C9] text-[#141413] text-xs font-bold hover:bg-[#ECEAE2] transition-colors"
+              >
+                {lang === 'bn' ? 'আমার ওয়ালেট দেখুন' : 'View My Wallet'}
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-2xl bg-white/90 border border-[#E5E2D9] p-5 space-y-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#174236]">
+                {lang === 'bn' ? 'লেখক ও কপিরাইট স্বত্বাধিকারী' : 'Authors & Copyright Owners'}
+              </span>
+              <p className="font-editorial text-2xl font-bold text-[#141413]">
+                {lang === 'bn' ? '৳৫০ / ১,০০০ পাঠ' : '৳50 / 1,000 Reads'}
+              </p>
+              <p className="text-xs text-[#5A5852] leading-relaxed">
+                {lang === 'bn'
+                  ? 'পাঠক আপনার বইয়ের অন্তত ৫০% পড়লেই ভিউ গণনা হবে। প্রতি ১,০০০ পাঠে ৳৫০ সরাসরি আপনার প্রোফাইল ওয়ালেটে জমা হবে।'
+                  : 'Every reader reaching 50%+ of your book counts toward ৳50 per 1,000 qualified reads.'}
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-white/90 border border-[#E5E2D9] p-5 space-y-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#B08943]">
+                {lang === 'bn' ? 'নিয়মিত পাঠকদের পুরস্কার' : 'Reader Completion Reward'}
+              </span>
+              <p className="font-editorial text-2xl font-bold text-[#141413]">
+                {lang === 'bn' ? '১০টি বই = ৳৫০' : '10 Books = ৳50'}
+              </p>
+              <p className="text-xs text-[#5A5852] leading-relaxed">
+                {lang === 'bn'
+                  ? 'প্রতিটি বই সম্পূর্ণ (১০০%) পড়ে শেষ করলেই ৳৫ রিওয়ার্ড — ১০টি বই শেষ হলেই ৳৫০ জমা হয়ে যাবে!'
+                  : 'Complete any book 100% to earn ৳5 per book — 10 completed books unlock ৳50!'}
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-white/90 border border-[#E5E2D9] p-5 space-y-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#141413]">
+                {lang === 'bn' ? 'সহজ উইথড্র ও নিরিবিলি পড়া' : 'Instant Payout & Zero Clutter'}
+              </span>
+              <p className="font-editorial text-2xl font-bold text-[#141413]">
+                {lang === 'bn' ? '৳৫০ হলেই বিকাশ/নগদ' : 'Min ৳50 Payout'}
+              </p>
+              <p className="text-xs text-[#5A5852] leading-relaxed">
+                {lang === 'bn'
+                  ? 'ফ্রি পাঠকদের জন্য শুধু ফুটারে বিজ্ঞাপন থাকে — পড়ার মাঝে কোনো পপ-আপ নেই। প্রোফাইল থেকেই ৳৫০ হলে উইথড্র দিন।'
+                  : 'Footer-only ads for free readers (zero reading disruption). Withdraw via bKash/Nagad at ৳50.'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Architectural Dark Matte Membership Card */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-[#141413] text-[#F8F7F4] p-8 sm:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-2xl">

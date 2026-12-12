@@ -28,10 +28,13 @@ import { AdminBookForm } from './AdminBookForm';
 import { uploadFileInChunks } from '@/lib/uploadClient';
 import { useApp } from './AppProvider';
 
+import { AdminPayoutsClaimsPanel } from './AdminPayoutsClaimsPanel';
+
 type AdminTab =
   | 'overview'
   | 'books'
   | 'payments'
+  | 'payouts'
   | 'plans'
   | 'audiobooks'
   | 'podcasts'
@@ -358,6 +361,7 @@ export function AdminPanelClient() {
     { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'books', label: 'Books & PDF Upload', icon: BookOpen },
     { id: 'payments', label: 'Payments & TrxID', icon: CreditCard, badge: pendingPaymentsCount },
+    { id: 'payouts', label: 'Payouts & Copyright', icon: ShieldCheck },
     { id: 'plans', label: 'Subscription Plans', icon: Crown },
     { id: 'audiobooks', label: 'Audiobooks', icon: Headphones },
     { id: 'podcasts', label: 'Podcasts', icon: Mic },
@@ -373,7 +377,7 @@ export function AdminPanelClient() {
       <aside className="lg:w-64 bg-[#1E1915] text-[#DFD7CC] flex flex-col shrink-0">
         <div className="p-5 border-b border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#9E3A24] text-white flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[#174236] text-white flex items-center justify-center">
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div>
@@ -397,7 +401,7 @@ export function AdminPanelClient() {
                 onClick={() => setTab(item.id)}
                 className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                   active
-                    ? 'bg-[#9E3A24] text-white'
+                    ? 'bg-[#174236] text-white'
                     : 'text-[#CFC6BA] hover:bg-white/8 hover:text-white'
                 }`}
               >
@@ -437,7 +441,7 @@ export function AdminPanelClient() {
 
         {loading && !analytics ? (
           <div className="py-24 flex justify-center">
-            <Loader2 className="w-8 h-8 animate-spin text-[#9E3A24]" />
+            <Loader2 className="w-8 h-8 animate-spin text-[#174236]" />
           </div>
         ) : (
           <>
@@ -456,7 +460,7 @@ export function AdminPanelClient() {
                   <button
                     type="button"
                     onClick={() => setTab('books')}
-                    className="px-4 py-2.5 rounded-xl bg-[#9E3A24] text-white text-xs font-bold hover:bg-[#7F2D1B] cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-[#174236] text-white text-xs font-bold hover:bg-[#103128] cursor-pointer"
                   >
                     + Upload New PDF Book
                   </button>
@@ -480,13 +484,13 @@ export function AdminPanelClient() {
                   </div>
                   <div className="paper-card rounded-xl p-5">
                     <p className="text-xs font-semibold text-[#5C534A]">Pending TrxID Approvals</p>
-                    <p className="font-editorial text-3xl font-bold mt-1 text-[#9E3A24]">
+                    <p className="font-editorial text-3xl font-bold mt-1 text-[#174236]">
                       {analytics.stats.pendingPayments}
                     </p>
                     <button
                       type="button"
                       onClick={() => setTab('payments')}
-                      className="text-[11px] text-[#9E3A24] font-bold underline mt-1 cursor-pointer"
+                      className="text-[11px] text-[#174236] font-bold underline mt-1 cursor-pointer"
                     >
                       Verify Payments →
                     </button>
@@ -514,7 +518,7 @@ export function AdminPanelClient() {
                           <YAxis stroke="#7D7267" fontSize={12} />
                           <Tooltip />
                           <Bar dataKey="reads" name="Book Views" fill="#1B4D3E" radius={[6, 6, 0, 0]} />
-                          <Bar dataKey="revenue" name="Revenue (৳)" fill="#9E3A24" radius={[6, 6, 0, 0]} />
+                          <Bar dataKey="revenue" name="Revenue (৳)" fill="#174236" radius={[6, 6, 0, 0]} />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
@@ -650,7 +654,7 @@ export function AdminPanelClient() {
                             <p className="font-semibold">{p.method}</p>
                             <p className="text-[#7D7267]">{p.senderNumber || '—'}</p>
                           </td>
-                          <td className="px-4 py-3 font-mono text-xs font-bold text-[#9E3A24]">
+                          <td className="px-4 py-3 font-mono text-xs font-bold text-[#174236]">
                             {p.transactionId || '—'}
                           </td>
                           <td className="px-4 py-3 font-bold">৳{p.amount}</td>
@@ -883,7 +887,7 @@ export function AdminPanelClient() {
                       <input type="file" accept="audio/*" onChange={(e) => handleAudioFileUpload(e, 'pod')} className="hidden" />
                     </label>
                   </div>
-                  <button type="submit" className="px-5 py-2.5 rounded-xl bg-[#9E3A24] text-white text-xs font-bold cursor-pointer">
+                  <button type="submit" className="px-5 py-2.5 rounded-xl bg-[#174236] text-white text-xs font-bold cursor-pointer">
                     Publish Podcast
                   </button>
                 </form>
@@ -933,7 +937,7 @@ export function AdminPanelClient() {
                       onChange={(e) => setNewCat({ ...newCat, nameBn: e.target.value })}
                       className="flex-1 px-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C4] text-xs"
                     />
-                    <button type="submit" className="px-4 py-2 rounded-lg bg-[#9E3A24] text-white text-xs font-bold cursor-pointer">
+                    <button type="submit" className="px-4 py-2 rounded-lg bg-[#174236] text-white text-xs font-bold cursor-pointer">
                       Add
                     </button>
                   </form>
@@ -1077,9 +1081,11 @@ export function AdminPanelClient() {
             )}
 
             {/* 10. SITE & PAYMENT SETTINGS */}
+            {tab === 'payouts' && <AdminPayoutsClaimsPanel onNotify={notify} />}
+
             {tab === 'settings' && (
               <form onSubmit={saveSiteSettings} className="paper-card rounded-2xl p-6 max-w-3xl space-y-5">
-                <h1 className="font-editorial text-2xl font-bold">Site & Payment Settings</h1>
+                <h1 className="font-editorial text-2xl font-bold">Site, Payment &amp; Google AdSense Settings</h1>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold mb-1">bKash Number (for Manual ৳20 Payment)</label>
@@ -1096,6 +1102,30 @@ export function AdminPanelClient() {
                       type="text"
                       value={settings.nagad_number || ''}
                       onChange={(e) => setSettings({ ...settings, nagad_number: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C4] text-sm font-mono"
+                    />
+                  </div>
+                </div>
+
+                {/* Google AdSense Footer-Only Settings */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#EFE8DC]">
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">Google AdSense Publisher ID (ca-pub-...)</label>
+                    <input
+                      type="text"
+                      placeholder="ca-pub-xxxxxxxxxxxxxxxx"
+                      value={settings.adsense_client_id || ''}
+                      onChange={(e) => setSettings({ ...settings, adsense_client_id: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C4] text-sm font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">Footer Ad Slot ID (Free Users Only)</label>
+                    <input
+                      type="text"
+                      placeholder="1234567890"
+                      value={settings.adsense_footer_slot || ''}
+                      onChange={(e) => setSettings({ ...settings, adsense_footer_slot: e.target.value })}
                       className="w-full px-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C4] text-sm font-mono"
                     />
                   </div>
@@ -1128,7 +1158,7 @@ export function AdminPanelClient() {
                       onChange={(e) =>
                         setSettings({ ...settings, allow_guest_free_read: e.target.checked ? 'true' : 'false' })
                       }
-                      className="accent-[#1B4D3E]"
+                      className="accent-[#174236]"
                     />
                     Allow reading FREE PDF books without login
                   </label>
@@ -1139,7 +1169,7 @@ export function AdminPanelClient() {
                       onChange={(e) =>
                         setSettings({ ...settings, enable_demo_instant_pay: e.target.checked ? 'true' : 'false' })
                       }
-                      className="accent-[#1B4D3E]"
+                      className="accent-[#174236]"
                     />
                     Enable Demo Instant Subscription Activation (Test Mode)
                   </label>
@@ -1147,7 +1177,7 @@ export function AdminPanelClient() {
 
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[#9E3A24] text-white text-sm font-bold hover:bg-[#7F2D1B] cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-[#174236] text-white text-sm font-bold hover:bg-[#103128] cursor-pointer"
                 >
                   Save All Settings
                 </button>

@@ -161,7 +161,7 @@ export function AdminBookForm({
         <div className="rounded-xl border-2 border-dashed border-[#D5C9B8] bg-[#FAF7F2] p-4 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#1E1915] flex items-center gap-1.5">
-              <FileText className="w-4 h-4 text-[#9E3A24]" />
+              <FileText className="w-4 h-4 text-[#174236]" />
               PDF File Upload *
             </span>
             {form.pdfFileId && (
@@ -170,15 +170,15 @@ export function AdminBookForm({
               </span>
             )}
           </div>
-          <label className="flex flex-col items-center justify-center py-4 px-3 rounded-lg bg-white border border-[#E5DDD0] hover:border-[#9E3A24] cursor-pointer transition-colors">
+          <label className="flex flex-col items-center justify-center py-4 px-3 rounded-lg bg-white border border-[#E5DDD0] hover:border-[#174236] cursor-pointer transition-colors">
             {pdfUploading ? (
-              <div className="flex flex-col items-center gap-1.5 text-xs text-[#9E3A24] font-semibold">
+              <div className="flex flex-col items-center gap-1.5 text-xs text-[#174236] font-semibold">
                 <Loader2 className="w-5 h-5 animate-spin" />
                 <span>Uploading... {pdfProgress}%</span>
               </div>
             ) : (
               <>
-                <Upload className="w-5 h-5 text-[#9E3A24] mb-1" />
+                <Upload className="w-5 h-5 text-[#174236] mb-1" />
                 <span className="text-xs font-semibold text-[#1E1915] text-center">
                   {pdfFileName || 'Click to choose PDF file (max 60MB)'}
                 </span>
@@ -223,7 +223,7 @@ export function AdminBookForm({
                     key={preset.label}
                     type="button"
                     onClick={() => setForm({ ...form, coverImage: preset.url })}
-                    className="px-2 py-0.5 rounded bg-white border border-[#DDD3C4] text-[10px] hover:border-[#9E3A24] cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-white border border-[#DDD3C4] text-[10px] hover:border-[#174236] cursor-pointer"
                   >
                     {preset.label}
                   </button>
@@ -387,7 +387,7 @@ export function AdminBookForm({
             type="checkbox"
             checked={form.isFeatured}
             onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
-            className="accent-[#9E3A24]"
+            className="accent-[#174236]"
           />
           Featured on Homepage
         </label>
@@ -396,7 +396,7 @@ export function AdminBookForm({
             type="checkbox"
             checked={form.isPopular}
             onChange={(e) => setForm({ ...form, isPopular: e.target.checked })}
-            className="accent-[#9E3A24]"
+            className="accent-[#174236]"
           />
           Mark Popular
         </label>
@@ -409,7 +409,7 @@ export function AdminBookForm({
         <button
           type="submit"
           disabled={submitting || pdfUploading}
-          className="px-6 py-2.5 rounded-xl bg-[#9E3A24] text-white text-sm font-bold hover:bg-[#7F2D1B] disabled:opacity-50 cursor-pointer"
+          className="px-6 py-2.5 rounded-xl bg-[#174236] text-white text-sm font-bold hover:bg-[#103128] disabled:opacity-50 cursor-pointer"
         >
           {submitting ? 'Publishing...' : 'Publish PDF Book'}
         </button>

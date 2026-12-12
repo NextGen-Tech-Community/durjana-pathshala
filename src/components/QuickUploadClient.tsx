@@ -47,6 +47,8 @@ export function QuickUploadClient({ categories, initialUploads }: QuickUploadCli
   const [bookLang, setBookLang] = useState<'bn' | 'en' | 'ar' | 'mixed'>('bn');
   const [bookType, setBookType] = useState<'FREE' | 'PREMIUM'>('FREE');
   const [categoryId, setCategoryId] = useState(categories[0]?.id || '');
+  const [sourceName, setSourceName] = useState('');
+  const [sourceUrl, setSourceUrl] = useState('');
   const [dragActive, setDragActive] = useState(false);
 
   const [uploading, setUploading] = useState(false);
@@ -142,6 +144,8 @@ export function QuickUploadClient({ categories, initialUploads }: QuickUploadCli
           pageCount: detectedPages,
           bookType: user.isAdmin ? bookType : 'FREE',
           categoryId: categoryId || undefined,
+          sourceName: sourceName.trim() || undefined,
+          sourceUrl: sourceUrl.trim() || undefined,
         }),
       });
       const pubData = await pubRes.json();
@@ -317,6 +321,36 @@ export function QuickUploadClient({ categories, initialUploads }: QuickUploadCli
                   </button>
                 ))}
               </div>
+            </div>
+          </div>
+
+          {/* Transparent Source Attribution for Free Online / Public Domain Books */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-[#3A3935]">
+                {lang === 'bn' ? 'সংগ্রহের উৎস (ঐচ্ছিক · কপিরাইট স্বচ্ছতার জন্য)' : 'Source Attribution (Optional)'}
+              </label>
+              <input
+                type="text"
+                value={sourceName}
+                onChange={(e) => setSourceName(e.target.value)}
+                disabled={uploading}
+                placeholder={lang === 'bn' ? 'যেমন: Internet Archive / Public Domain / নিজের লেখা' : 'e.g. Internet Archive / Public Domain / Original'}
+                className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DDDAD0] text-xs text-[#141413] focus:outline-none focus:border-[#174236]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-[#3A3935]">
+                {lang === 'bn' ? 'উৎসের লিংক (ঐচ্ছিক)' : 'Source URL (Optional)'}
+              </label>
+              <input
+                type="url"
+                value={sourceUrl}
+                onChange={(e) => setSourceUrl(e.target.value)}
+                disabled={uploading}
+                placeholder="https://archive.org/..."
+                className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DDDAD0] text-xs text-[#141413] focus:outline-none focus:border-[#174236]"
+              />
             </div>
           </div>
 

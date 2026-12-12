@@ -147,7 +147,7 @@ export function PricingClient({
               onClick={() => setSelectedPlanId(plan.id)}
               className={`rounded-2xl p-6 sm:p-7 flex flex-col justify-between cursor-pointer transition-all ${
                 isSelected
-                  ? 'bg-[#1B4D3E] text-white shadow-xl ring-2 ring-[#9E3A24] ring-offset-2 ring-offset-[#FAF7F2]'
+                  ? 'bg-[#1B4D3E] text-white shadow-xl ring-2 ring-[#174236] ring-offset-2 ring-offset-[#FAF7F2]'
                   : 'paper-card hover:border-[#B9AA95]'
               }`}
             >
@@ -198,7 +198,7 @@ export function PricingClient({
                 className={`mt-7 w-full py-2.5 rounded-xl font-bold text-sm transition-colors cursor-pointer ${
                   isSelected
                     ? 'bg-[#FAF7F2] text-[#1B4D3E]'
-                    : 'bg-[#1E1915] text-white hover:bg-[#9E3A24]'
+                    : 'bg-[#1E1915] text-white hover:bg-[#174236]'
                 }`}
               >
                 {isSelected
@@ -222,7 +222,7 @@ export function PricingClient({
               </h2>
               <p className="text-sm text-[#5C534A] mt-0.5">
                 {pickLang(lang, selectedPlan.name, selectedPlan.nameBn)} ·{' '}
-                <strong className="text-[#9E3A24]">{formatBDT(selectedPlan.price, lang)}</strong> (
+                <strong className="text-[#174236]">{formatBDT(selectedPlan.price, lang)}</strong> (
                 {toBnNumber(selectedPlan.durationDays, lang)} {t.subscription.days})
               </p>
             </div>
@@ -239,7 +239,7 @@ export function PricingClient({
               onClick={() => setMethod('BKASH_MANUAL')}
               className={`p-3.5 rounded-xl border text-left flex items-center gap-3 cursor-pointer ${
                 method === 'BKASH_MANUAL'
-                  ? 'border-[#9E3A24] bg-[#FCF3F0]'
+                  ? 'border-[#174236] bg-[#FCF3F0]'
                   : 'border-[#E5DDD0] bg-white hover:bg-[#FAF7F2]'
               }`}
             >
@@ -255,7 +255,7 @@ export function PricingClient({
               onClick={() => setMethod('NAGAD_MANUAL')}
               className={`p-3.5 rounded-xl border text-left flex items-center gap-3 cursor-pointer ${
                 method === 'NAGAD_MANUAL'
-                  ? 'border-[#9E3A24] bg-[#FCF3F0]'
+                  ? 'border-[#174236] bg-[#FCF3F0]'
                   : 'border-[#E5DDD0] bg-white hover:bg-[#FAF7F2]'
               }`}
             >
@@ -271,7 +271,7 @@ export function PricingClient({
               onClick={() => setMethod('SSLCOMMERZ')}
               className={`p-3.5 rounded-xl border text-left flex items-center gap-3 cursor-pointer ${
                 method === 'SSLCOMMERZ'
-                  ? 'border-[#9E3A24] bg-[#FCF3F0]'
+                  ? 'border-[#174236] bg-[#FCF3F0]'
                   : 'border-[#E5DDD0] bg-white hover:bg-[#FAF7F2]'
               }`}
             >
@@ -312,7 +312,7 @@ export function PricingClient({
                   </p>
                   <div className="flex items-center justify-between bg-white px-4 py-2.5 rounded-lg border border-[#DDD3C4]">
                     <div>
-                      <span className="font-mono text-base font-bold text-[#9E3A24]">
+                      <span className="font-mono text-base font-bold text-[#174236]">
                         {method === 'BKASH_MANUAL'
                           ? settings.bkash_number || '01700-000000'
                           : settings.nagad_number || '01800-000000'}
@@ -350,7 +350,7 @@ export function PricingClient({
                       value={senderNumber}
                       onChange={(e) => setSenderNumber(e.target.value)}
                       placeholder="017XXXXXXXX"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DDD3C4] text-sm focus:outline-none focus:border-[#9E3A24]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DDD3C4] text-sm focus:outline-none focus:border-[#174236]"
                     />
                   </div>
                   <div>
@@ -363,7 +363,7 @@ export function PricingClient({
                       value={transactionId}
                       onChange={(e) => setTransactionId(e.target.value)}
                       placeholder="e.g. BKH84K92LM"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DDD3C4] text-sm uppercase font-mono focus:outline-none focus:border-[#9E3A24]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DDD3C4] text-sm uppercase font-mono focus:outline-none focus:border-[#174236]"
                     />
                   </div>
                 </div>
@@ -418,7 +418,7 @@ export function PricingClient({
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 rounded-xl bg-[#9E3A24] text-white font-bold text-sm hover:bg-[#7F2D1B] transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
+              className="w-full py-3.5 rounded-xl bg-[#174236] text-white font-bold text-sm hover:bg-[#103128] transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
             >
               {loading
                 ? '...'

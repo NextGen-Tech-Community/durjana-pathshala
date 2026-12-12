@@ -52,14 +52,14 @@ export default async function AudiobooksPage() {
                   </span>
                 )}
               </div>
-              <div className="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-[#9E3A24] text-white flex items-center justify-center shadow-lg">
+              <div className="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-[#174236] text-white flex items-center justify-center shadow-lg">
                 <Play className="w-5 h-5 fill-current ml-0.5" />
               </div>
             </div>
             <div className="p-5 space-y-2 flex-1 flex flex-col justify-between">
               <div>
-                <p className="text-xs text-[#9E3A24] font-semibold">{ab.category.nameBn}</p>
-                <h2 className="font-editorial text-lg font-bold text-[#1E1915] group-hover:text-[#9E3A24] mt-0.5">
+                <p className="text-xs text-[#174236] font-semibold">{ab.category.nameBn}</p>
+                <h2 className="font-editorial text-lg font-bold text-[#1E1915] group-hover:text-[#174236] mt-0.5">
                   {ab.titleBn}
                 </h2>
                 <p className="text-xs text-[#5C534A] mt-1">{ab.title}</p>

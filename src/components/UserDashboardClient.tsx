@@ -14,10 +14,12 @@ import {
   BookPlus,
   Trash2,
   StickyNote,
+  Wallet,
 } from 'lucide-react';
 import { useApp } from './AppProvider';
 import { pickLang } from '@/lib/i18n';
 import { formatBDT, toBnNumber } from '@/lib/utils';
+import { WalletPanel } from './WalletPanel';
 
 interface DashboardData {
   user: {
@@ -87,7 +89,7 @@ interface DashboardData {
 
 export function UserDashboardClient({ data }: { data: DashboardData }) {
   const { lang, setLang, refreshUser } = useApp();
-  const [tab, setTab] = useState<'reading' | 'favorites' | 'bookmarks' | 'payments' | 'requests' | 'profile'>('reading');
+  const [tab, setTab] = useState<'wallet' | 'reading' | 'favorites' | 'bookmarks' | 'payments' | 'requests' | 'profile'>('wallet');
   const [bookmarks, setBookmarks] = useState(data.bookmarks);
   const [favorites, setFavorites] = useState(data.favorites);
   const [profileForm, setProfileForm] = useState({
@@ -153,6 +155,7 @@ export function UserDashboardClient({ data }: { data: DashboardData }) {
   };
 
   const tabs = [
+    { id: 'wallet', label: lang === 'bn' ? 'আয় ও ওয়ালেট (৳)' : 'Earnings & Wallet', icon: Wallet },
     { id: 'reading', label: lang === 'bn' ? 'পড়ার ইতিহাস' : 'Continue Reading', icon: BookOpen },
     { id: 'favorites', label: lang === 'bn' ? 'পছন্দের বই' : 'Favorites', icon: Heart },
     { id: 'bookmarks', label: lang === 'bn' ? 'বুকমার্ক ও নোটস' : 'Bookmarks & Notes', icon: Bookmark },
@@ -189,7 +192,7 @@ export function UserDashboardClient({ data }: { data: DashboardData }) {
         ) : (
           <Link
             href="/pricing"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#9E3A24] text-white font-bold text-sm hover:bg-[#7F2D1B] shrink-0"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#174236] text-white font-bold text-sm hover:bg-[#103128] shrink-0"
           >
             <Crown className="w-4 h-4 text-[#F5D487]" />
             {lang === 'bn' ? '৳২০/মাস প্রিমিয়াম পাস চালু করুন' : 'Activate ৳20/mo Reader Pass'}
@@ -200,7 +203,7 @@ export function UserDashboardClient({ data }: { data: DashboardData }) {
       {/* Summary Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="paper-card rounded-xl p-5">
-          <div className="flex items-center justify-between text-[#9E3A24]">
+          <div className="flex items-center justify-between text-[#174236]">
             <span className="text-xs font-semibold text-[#5C534A]">{lang === 'bn' ? 'পঠিত বই' : 'Books Opened'}</span>
             <BookOpen className="w-4 h-4" />
           </div>
@@ -221,7 +224,7 @@ export function UserDashboardClient({ data }: { data: DashboardData }) {
           <p className="font-editorial text-3xl font-bold mt-2">{toBnNumber(favorites.length, lang)}</p>
         </div>
         <div className="paper-card rounded-xl p-5">
-          <div className="flex items-center justify-between text-[#9E3A24]">
+          <div className="flex items-center justify-between text-[#174236]">
             <span className="text-xs font-semibold text-[#5C534A]">{lang === 'bn' ? 'বুকমার্ক ও নোট' : 'Bookmarks & Notes'}</span>
             <Bookmark className="w-4 h-4" />
           </div>
@@ -256,6 +259,8 @@ export function UserDashboardClient({ data }: { data: DashboardData }) {
 
       {/* Tab Content */}
       <div className="min-h-[320px]">
+        {tab === 'wallet' && <WalletPanel />}
+
         {tab === 'reading' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {data.readingHistory.length === 0 ? (
@@ -263,7 +268,7 @@ export function UserDashboardClient({ data }: { data: DashboardData }) {
                 <p className="text-sm text-[#5C534A]">
                   {lang === 'bn' ? 'আপনি এখনো কোনো বই পড়া শুরু করেননি।' : 'You have not started reading any books yet.'}
                 </p>
-                <Link href="/books" className="inline-block px-5 py-2.5 rounded-xl bg-[#9E3A24] text-white text-sm font-semibold">
+                <Link href="/books" className="inline-block px-5 py-2.5 rounded-xl bg-[#174236] text-white text-sm font-semibold">
                   {lang === 'bn' ? 'লাইব্রেরি ঘুরে দেখুন' : 'Explore Books'}
                 </Link>
               </div>
@@ -276,7 +281,7 @@ export function UserDashboardClient({ data }: { data: DashboardData }) {
                     className="w-16 h-22 rounded-lg object-cover shrink-0 border border-[#E5DDD0]"
                   />
                   <div className="flex-1 min-w-0 space-y-2">
-                    <Link href={`/book/${item.book.slug}`} className="font-editorial font-bold text-base truncate block hover:text-[#9E3A24]">
+                    <Link href={`/book/${item.book.slug}`} className="font-editorial font-bold text-base truncate block hover:text-[#174236]">
                       {pickLang(lang, item.book.title, item.book.titleBn)}
                     </Link>
                     <div className="w-full h-2 rounded-full bg-[#EFE7DA] overflow-hidden">
@@ -322,7 +327,7 @@ export function UserDashboardClient({ data }: { data: DashboardData }) {
                 <div key={fav.id} className="paper-card rounded-xl p-4 flex items-center gap-4">
                   <img src={fav.book.coverImage} alt={fav.book.titleBn} className="w-14 h-20 rounded-lg object-cover shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <Link href={`/book/${fav.book.slug}`} className="font-editorial font-bold text-sm line-clamp-2 hover:text-[#9E3A24]">
+                    <Link href={`/book/${fav.book.slug}`} className="font-editorial font-bold text-sm line-clamp-2 hover:text-[#174236]">
                       {pickLang(lang, fav.book.title, fav.book.titleBn)}
                     </Link>
                     <div className="flex items-center gap-3 mt-2">
@@ -332,7 +337,7 @@ export function UserDashboardClient({ data }: { data: DashboardData }) {
                       <button
                         type="button"
                         onClick={() => removeFavorite(fav.book.id)}
-                        className="text-xs text-[#9E3A24] hover:underline cursor-pointer"
+                        className="text-xs text-[#174236] hover:underline cursor-pointer"
                       >
                         {lang === 'bn' ? 'সরান' : 'Remove'}
                       </button>
@@ -357,7 +362,7 @@ export function UserDashboardClient({ data }: { data: DashboardData }) {
                 bookmarks.map((bm) => (
                   <div key={bm.id} className="p-3 rounded-lg bg-[#FAF7F2] border border-[#E5DDD0] flex items-center justify-between gap-2">
                     <div>
-                      <Link href={`/reader/${bm.book.id}`} className="font-semibold text-sm hover:text-[#9E3A24]">
+                      <Link href={`/reader/${bm.book.id}`} className="font-semibold text-sm hover:text-[#174236]">
                         {pickLang(lang, bm.book.title, bm.book.titleBn)}
                       </Link>
                       <p className="text-xs text-[#7D7267]">
@@ -383,7 +388,7 @@ export function UserDashboardClient({ data }: { data: DashboardData }) {
                 data.notes.map((n) => (
                   <div key={n.id} className="p-3 rounded-lg bg-[#FAF7F2] border border-[#E5DDD0] space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                      <Link href={`/reader/${n.book.id}`} className="font-bold text-[#9E3A24] hover:underline">
+                      <Link href={`/reader/${n.book.id}`} className="font-bold text-[#174236] hover:underline">
                         {pickLang(lang, n.book.title, n.book.titleBn)}
                       </Link>
                       <span className="text-[#7D7267]">{lang === 'bn' ? 'পৃষ্ঠা' : 'Page'} {n.pageNumber}</span>
@@ -402,7 +407,7 @@ export function UserDashboardClient({ data }: { data: DashboardData }) {
               <h3 className="font-editorial text-lg font-bold">
                 {lang === 'bn' ? 'পেমেন্ট ও অর্ডার ইতিহাস' : 'Payment & Subscription History'}
               </h3>
-              <Link href="/pricing" className="text-xs font-bold text-[#9E3A24] hover:underline">
+              <Link href="/pricing" className="text-xs font-bold text-[#174236] hover:underline">
                 {lang === 'bn' ? '+ নতুন প্ল্যান / রিনিউ' : '+ Renew / Upgrade'}
               </Link>
             </div>
@@ -456,7 +461,7 @@ export function UserDashboardClient({ data }: { data: DashboardData }) {
         {tab === 'requests' && (
           <div className="space-y-3">
             <div className="flex justify-end">
-              <Link href="/book-request" className="px-4 py-2 rounded-xl bg-[#9E3A24] text-white text-xs font-bold">
+              <Link href="/book-request" className="px-4 py-2 rounded-xl bg-[#174236] text-white text-xs font-bold">
                 + {lang === 'bn' ? 'নতুন বই অনুরোধ করুন' : 'New Book Request'}
               </Link>
             </div>
@@ -551,7 +556,7 @@ export function UserDashboardClient({ data }: { data: DashboardData }) {
 
             <div className="lg:col-span-5 paper-card rounded-2xl p-6 space-y-3">
               <h3 className="font-editorial text-xl font-bold flex items-center gap-2">
-                <Bell className="w-4 h-4 text-[#9E3A24]" />
+                <Bell className="w-4 h-4 text-[#174236]" />
                 {lang === 'bn' ? 'নোটিফিকেশন' : 'Notifications'}
               </h3>
               {data.notifications.length === 0 ? (

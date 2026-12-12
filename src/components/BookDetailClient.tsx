@@ -46,6 +46,9 @@ interface BookDetailProps {
     isDownloadable: boolean;
     viewsCount: number;
     downloadsCount: number;
+    copyrightStatus?: string;
+    sourceName?: string | null;
+    sourceUrl?: string | null;
     author: { name: string; nameBn: string; biography: string | null; biographyBn: string | null };
     category: { name: string; nameBn: string; slug: string };
     publisher: { name: string; nameBn: string } | null;
@@ -330,6 +333,43 @@ export function BookDetailClient({
                 ? lang === 'bn' ? 'সংরক্ষিত' : 'Saved'
                 : lang === 'bn' ? 'পছন্দ করুন' : 'Save'}
             </button>
+          </div>
+
+          {/* Transparent Source Attribution & Copyright Claim / Author Enlistment Bar */}
+          <div className="pt-3 border-t border-[#ECEAE2] flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B6860]">
+            <div>
+              <span className="font-semibold text-[#141413]">
+                {lang === 'bn' ? 'সংগ্রহের উৎস: ' : 'Source: '}
+              </span>
+              {book.sourceName ? (
+                book.sourceUrl ? (
+                  <a
+                    href={book.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#174236] underline underline-offset-2"
+                  >
+                    {book.sourceName}
+                  </a>
+                ) : (
+                  <span>{book.sourceName}</span>
+                )
+              ) : (
+                <span>
+                  {lang === 'bn'
+                    ? 'উন্মুক্ত শিক্ষামূলক ও অনলাইন সংগ্রহ (ব্যক্তিগত অধ্যয়নের জন্য)'
+                    : 'Free Online Educational Archive (Fair Use)'}
+                </span>
+              )}
+            </div>
+            <Link
+              href={`/copyright-claim?bookId=${book.id}`}
+              className="text-[#B08943] hover:text-[#174236] font-semibold underline underline-offset-2"
+            >
+              {lang === 'bn'
+                ? 'কপিরাইট দাবি / লেখক হিসেবে আয় শুরু করুন →'
+                : 'Copyright Owner? Enlist to Earn or Request Removal →'}
+            </Link>
           </div>
         </div>
       </div>

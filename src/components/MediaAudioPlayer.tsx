@@ -203,7 +203,7 @@ export function MediaAudioPlayer({
                 onClick={toggleFollow}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
                   following
-                    ? 'bg-[#9E3A24] border-[#9E3A24] text-white'
+                    ? 'bg-[#174236] border-[#174236] text-white'
                     : 'border-white/20 text-white hover:bg-white/10'
                 }`}
               >
@@ -243,7 +243,7 @@ export function MediaAudioPlayer({
               </div>
               <Link
                 href="/pricing"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#9E3A24] text-white text-xs font-bold hover:bg-[#7F2D1B] shrink-0"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#174236] text-white text-xs font-bold hover:bg-[#103128] shrink-0"
               >
                 <Crown className="w-4 h-4 text-[#F5D487]" />
                 {lang === 'bn' ? '৳২০/মাস সাবস্ক্রাইব' : 'Subscribe ৳20/mo'}
@@ -266,7 +266,7 @@ export function MediaAudioPlayer({
                   {pickLang(lang, currentTrack.title, currentTrack.titleBn)}
                 </span>
                 {sleepRemaining > 0 && (
-                  <span className="px-2 py-0.5 rounded bg-[#9E3A24] text-white font-mono">
+                  <span className="px-2 py-0.5 rounded bg-[#174236] text-white font-mono">
                     ⏱ {formatDuration(sleepRemaining)}
                   </span>
                 )}
@@ -309,7 +309,7 @@ export function MediaAudioPlayer({
                   <button
                     type="button"
                     onClick={togglePlay}
-                    className="w-12 h-12 rounded-full bg-[#9E3A24] hover:bg-[#B2442C] text-white flex items-center justify-center shadow-lg cursor-pointer"
+                    className="w-12 h-12 rounded-full bg-[#174236] hover:bg-[#B2442C] text-white flex items-center justify-center shadow-lg cursor-pointer"
                     aria-label={isPlaying ? t.audio.pause : t.audio.play}
                   >
                     {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
@@ -401,7 +401,7 @@ export function MediaAudioPlayer({
       {/* Chapters / Episodes Queue */}
       <section className="paper-card rounded-2xl p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <ListMusic className="w-5 h-5 text-[#9E3A24]" />
+          <ListMusic className="w-5 h-5 text-[#174236]" />
           <h2 className="font-editorial text-xl font-bold text-[#1E1915]">{t.audio.playlist}</h2>
         </div>
         <div className="divide-y divide-[#EFE8DC]">
@@ -422,7 +422,7 @@ export function MediaAudioPlayer({
                 >
                   <div
                     className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-                      active ? 'bg-[#9E3A24] text-white' : 'bg-[#EFE7DA] text-[#1E1915]'
+                      active ? 'bg-[#174236] text-white' : 'bg-[#EFE7DA] text-[#1E1915]'
                     }`}
                   >
                     {hasAccess ? (
@@ -436,7 +436,7 @@ export function MediaAudioPlayer({
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className={`font-semibold text-sm truncate ${active ? 'text-[#9E3A24]' : 'text-[#1E1915]'}`}>
+                    <p className={`font-semibold text-sm truncate ${active ? 'text-[#174236]' : 'text-[#1E1915]'}`}>
                       {pickLang(lang, tr.title, tr.titleBn)}
                     </p>
                     {tr.description && (

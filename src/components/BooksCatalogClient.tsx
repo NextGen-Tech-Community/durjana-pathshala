@@ -100,7 +100,7 @@ export function BooksCatalogClient({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.nav.searchPlaceholder}
-            className="w-full pl-10 pr-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C4] text-sm focus:outline-none focus:border-[#9E3A24]"
+            className="w-full pl-10 pr-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C4] text-sm focus:outline-none focus:border-[#174236]"
           />
         </div>
 
@@ -108,7 +108,7 @@ export function BooksCatalogClient({
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C4] text-sm focus:outline-none focus:border-[#9E3A24]"
+            className="w-full px-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C4] text-sm focus:outline-none focus:border-[#174236]"
           >
             <option value="">{lang === 'bn' ? 'সকল ক্যাটাগরি' : 'All Categories'}</option>
             {categories.map((c) => (
@@ -123,7 +123,7 @@ export function BooksCatalogClient({
           <select
             value={type}
             onChange={(e) => setType(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C4] text-sm focus:outline-none focus:border-[#9E3A24]"
+            className="w-full px-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C4] text-sm focus:outline-none focus:border-[#174236]"
           >
             <option value="">{lang === 'bn' ? 'সব ধরন' : 'All Types'}</option>
             <option value="FREE">{t.sections.free}</option>
@@ -136,7 +136,7 @@ export function BooksCatalogClient({
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as 'latest' | 'popular' | 'title')}
-            className="w-full px-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C4] text-sm focus:outline-none focus:border-[#9E3A24]"
+            className="w-full px-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C4] text-sm focus:outline-none focus:border-[#174236]"
           >
             <option value="latest">{lang === 'bn' ? 'সর্বশেষ' : 'Latest'}</option>
             <option value="popular">{lang === 'bn' ? 'জনপ্রিয়' : 'Most Read'}</option>
@@ -148,7 +148,7 @@ export function BooksCatalogClient({
       {/* Results */}
       {filtered.length === 0 ? (
         <div className="paper-card rounded-2xl p-12 text-center space-y-3">
-          <BookOpen className="w-10 h-10 text-[#9E3A24] mx-auto opacity-70" />
+          <BookOpen className="w-10 h-10 text-[#174236] mx-auto opacity-70" />
           <h3 className="font-editorial text-xl font-bold">
             {lang === 'bn' ? 'কোনো বই পাওয়া যায়নি' : 'No matching books found'}
           </h3>
@@ -159,7 +159,7 @@ export function BooksCatalogClient({
           </p>
           <Link
             href="/book-request"
-            className="inline-block mt-2 px-5 py-2.5 rounded-lg bg-[#9E3A24] text-white text-sm font-semibold"
+            className="inline-block mt-2 px-5 py-2.5 rounded-lg bg-[#174236] text-white text-sm font-semibold"
           >
             {t.nav.requestBook}
           </Link>
@@ -196,7 +196,7 @@ export function BooksCatalogClient({
                 </div>
                 <Link
                   href={`/book/${book.slug}`}
-                  className="font-editorial text-lg font-bold text-[#1E1915] hover:text-[#9E3A24] block"
+                  className="font-editorial text-lg font-bold text-[#1E1915] hover:text-[#174236] block"
                 >
                   {pickLang(lang, book.title, book.titleBn)}
                 </Link>
@@ -213,7 +213,7 @@ export function BooksCatalogClient({
                 </Link>
                 <Link
                   href={`/reader/${book.id}`}
-                  className="px-4 py-2 rounded-lg bg-[#9E3A24] text-white text-sm font-semibold hover:bg-[#7F2D1B]"
+                  className="px-4 py-2 rounded-lg bg-[#174236] text-white text-sm font-semibold hover:bg-[#103128]"
                 >
                   {t.sections.readNow}
                 </Link>

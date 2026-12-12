@@ -19,7 +19,7 @@ export default async function PodcastsPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <div className="border-b border-[#E5DDD0] pb-6 flex items-center gap-3">
-        <div className="w-11 h-11 rounded-xl bg-[#9E3A24] text-white flex items-center justify-center">
+        <div className="w-11 h-11 rounded-xl bg-[#174236] text-white flex items-center justify-center">
           <Mic className="w-5 h-5" />
         </div>
         <div>
@@ -52,14 +52,14 @@ export default async function PodcastsPage() {
                   </span>
                 )}
               </div>
-              <div className="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-[#9E3A24] text-white flex items-center justify-center shadow-lg">
+              <div className="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-[#174236] text-white flex items-center justify-center shadow-lg">
                 <Play className="w-5 h-5 fill-current ml-0.5" />
               </div>
             </div>
             <div className="p-5 space-y-2 flex-1 flex flex-col justify-between">
               <div>
-                <p className="text-xs text-[#9E3A24] font-semibold">{pod.category.nameBn}</p>
-                <h2 className="font-editorial text-lg font-bold text-[#1E1915] group-hover:text-[#9E3A24] mt-0.5">
+                <p className="text-xs text-[#174236] font-semibold">{pod.category.nameBn}</p>
+                <h2 className="font-editorial text-lg font-bold text-[#1E1915] group-hover:text-[#174236] mt-0.5">
                   {pod.titleBn}
                 </h2>
                 <p className="text-xs text-[#5C534A] mt-1">{pod.title}</p>

@@ -88,25 +88,33 @@ model User {
   preferredLanguage String        @default("bn") @map("preferred_language") @db.VarChar(5)
   status            AccountStatus @default(ACTIVE)
   emailVerifiedAt   DateTime?     @map("email_verified_at")
+  walletBalance     Decimal       @default(0) @map("wallet_balance") @db.Decimal(12, 2)
+  totalEarned       Decimal       @default(0) @map("total_earned") @db.Decimal(12, 2)
+  totalWithdrawn    Decimal       @default(0) @map("total_withdrawn") @db.Decimal(12, 2)
+  completedBooksCount Int         @default(0) @map("completed_books_count")
   createdAt         DateTime      @default(now()) @map("created_at")
   updatedAt         DateTime      @updatedAt @map("updated_at")
 
-  createdBooks      Book[]              @relation("BookCreator")
-  readingProgress   ReadingProgress[]
-  bookmarks         Bookmark[]
-  readingNotes      ReadingNote[]
-  favorites         Favorite[]
-  downloads         DownloadLog[]
-  listeningProgress ListeningProgress[]
-  podcastFollows    PodcastFollow[]
-  subscriptions     Subscription[]
-  payments          Payment[]           @relation("UserPayments")
-  verifiedPayments  Payment[]           @relation("PaymentVerifier")
-  bookRequests      BookRequest[]
-  reviews           Review[]
-  notifications     Notification[]
-  activityLogs      ActivityLog[]
-  uploadedFiles     StoredFile[]
+  createdBooks       Book[]              @relation("BookCreator")
+  ownedBooks         Book[]              @relation("BookCopyrightOwner")
+  readingProgress    ReadingProgress[]
+  bookmarks          Bookmark[]
+  readingNotes       ReadingNote[]
+  favorites          Favorite[]
+  downloads          DownloadLog[]
+  listeningProgress  ListeningProgress[]
+  podcastFollows     PodcastFollow[]
+  subscriptions      Subscription[]
+  payments           Payment[]           @relation("UserPayments")
+  verifiedPayments   Payment[]           @relation("PaymentVerifier")
+  bookRequests       BookRequest[]
+  reviews            Review[]
+  notifications      Notification[]
+  activityLogs       ActivityLog[]
+  uploadedFiles      StoredFile[]
+  walletTransactions WalletTransaction[]
+  withdrawals        WithdrawalRequest[]
+  copyrightClaims    CopyrightClaim[]
 
   @@index([role])
   @@index([status])
@@ -233,28 +241,35 @@ model Book {
   isPopular        Boolean           @default(false) @map("is_popular")
   isDownloadable   Boolean           @default(true) @map("is_downloadable")
   isReadableOnline Boolean           @default(true) @map("is_readable_online")
-  copyrightStatus  String            @default("Licensed") @map("copyright_status") @db.VarChar(50)
-  status           PublishStatus     @default(PUBLISHED)
-  viewsCount       Int               @default(0) @map("views_count")
-  downloadsCount   Int               @default(0) @map("downloads_count")
-  categoryId       String            @map("category_id") @db.Uuid
-  authorId         String            @map("author_id") @db.Uuid
-  publisherId      String?           @map("publisher_id") @db.Uuid
-  createdById      String?           @map("created_by_id") @db.Uuid
-  createdAt        DateTime          @default(now()) @map("created_at")
-  updatedAt        DateTime          @updatedAt @map("updated_at")
+  copyrightStatus     String            @default("Public / Educational") @map("copyright_status") @db.VarChar(80)
+  sourceName          String?           @map("source_name") @db.VarChar(200)
+  sourceUrl           String?           @map("source_url")
+  status              PublishStatus     @default(PUBLISHED)
+  viewsCount          Int               @default(0) @map("views_count")
+  qualifiedViewsCount Int               @default(0) @map("qualified_views_count")
+  downloadsCount      Int               @default(0) @map("downloads_count")
+  categoryId          String            @map("category_id") @db.Uuid
+  authorId            String            @map("author_id") @db.Uuid
+  publisherId         String?           @map("publisher_id") @db.Uuid
+  createdById         String?           @map("created_by_id") @db.Uuid
+  copyrightOwnerId    String?           @map("copyright_owner_id") @db.Uuid
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
 
-  category        Category          @relation(fields: [categoryId], references: [id])
-  author          Author            @relation(fields: [authorId], references: [id])
-  publisher       Publisher?        @relation(fields: [publisherId], references: [id], onDelete: SetNull)
-  createdBy       User?             @relation("BookCreator", fields: [createdById], references: [id], onDelete: SetNull)
-  readingProgress ReadingProgress[]
-  bookmarks       Bookmark[]
-  readingNotes    ReadingNote[]
-  favorites       Favorite[]
-  downloads       DownloadLog[]
-  reviews         Review[]
-  payments        Payment[]
+  category           Category            @relation(fields: [categoryId], references: [id])
+  author             Author              @relation(fields: [authorId], references: [id])
+  publisher          Publisher?          @relation(fields: [publisherId], references: [id], onDelete: SetNull)
+  createdBy          User?               @relation("BookCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  copyrightOwner     User?               @relation("BookCopyrightOwner", fields: [copyrightOwnerId], references: [id], onDelete: SetNull)
+  readingProgress    ReadingProgress[]
+  bookmarks          Bookmark[]
+  readingNotes       ReadingNote[]
+  favorites          Favorite[]
+  downloads          DownloadLog[]
+  reviews            Review[]
+  payments           Payment[]
+  copyrightClaims    CopyrightClaim[]
+  walletTransactions WalletTransaction[]
 
   @@index([bookType, status])
   @@index([categoryId])
@@ -264,17 +279,19 @@ model Book {
 }
 
 model ReadingProgress {
-  id                 String    @id @default(uuid()) @db.Uuid
-  userId             String    @map("user_id") @db.Uuid
-  bookId             String    @map("book_id") @db.Uuid
-  currentPage        Int       @default(1) @map("current_page")
-  totalPages         Int       @default(1) @map("total_pages")
-  progressPercent    Float     @default(0) @map("progress_percent")
-  readingSeconds     Int       @default(0) @map("reading_seconds")
-  lastMode           String    @default("READ") @map("last_mode") @db.VarChar(16)
-  audioOffsetSeconds Int       @default(0) @map("audio_offset_seconds")
-  lastReadAt         DateTime  @default(now()) @map("last_read_at")
-  completedAt        DateTime? @map("completed_at")
+  id                       String    @id @default(uuid()) @db.Uuid
+  userId                   String    @map("user_id") @db.Uuid
+  bookId                   String    @map("book_id") @db.Uuid
+  currentPage              Int       @default(1) @map("current_page")
+  totalPages               Int       @default(1) @map("total_pages")
+  progressPercent          Float     @default(0) @map("progress_percent")
+  readingSeconds           Int       @default(0) @map("reading_seconds")
+  lastMode                 String    @default("READ") @map("last_mode") @db.VarChar(16)
+  audioOffsetSeconds       Int       @default(0) @map("audio_offset_seconds")
+  qualifiedViewCredited    Boolean   @default(false) @map("qualified_view_credited")
+  completionRewardCredited Boolean   @default(false) @map("completion_reward_credited")
+  lastReadAt               DateTime  @default(now()) @map("last_read_at")
+  completedAt              DateTime? @map("completed_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
@@ -645,3 +662,61 @@ model ActivityLog {
   @@index([createdAt])
   @@map("activity_logs")
 }
+
+model WalletTransaction {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  bookId      String?  @map("book_id") @db.Uuid
+  type        String   @db.VarChar(40) // AUTHOR_VIEW_50PCT | READER_BOOK_COMPLETE | WITHDRAWAL
+  amount      Decimal  @db.Decimal(12, 2)
+  description String   @db.VarChar(255)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book? @relation(fields: [bookId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@map("wallet_transactions")
+}
+
+model WithdrawalRequest {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  amount         Decimal   @db.Decimal(12, 2)
+  method         String    @db.VarChar(30) // BKASH | NAGAD
+  accountNumber  String    @map("account_number") @db.VarChar(40)
+  status         String    @default("PENDING") @db.VarChar(20) // PENDING | PAID | REJECTED
+  transactionRef String?   @map("transaction_ref") @db.VarChar(120)
+  adminNote      String?   @map("admin_note")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  processedAt    DateTime? @map("processed_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+  @@map("withdrawal_requests")
+}
+
+model CopyrightClaim {
+  id             String    @id @default(uuid()) @db.Uuid
+  bookId         String    @map("book_id") @db.Uuid
+  claimantUserId String?   @map("claimant_user_id") @db.Uuid
+  claimantName   String    @map("claimant_name") @db.VarChar(150)
+  claimantEmail  String    @map("claimant_email") @db.VarChar(190)
+  claimantPhone  String?   @map("claimant_phone") @db.VarChar(30)
+  claimType      String    @default("ENLIST_AUTHOR") @map("claim_type") @db.VarChar(30) // ENLIST_AUTHOR | REMOVE_BOOK
+  proofDetails   String    @map("proof_details")
+  status         String    @default("PENDING") @db.VarChar(30) // PENDING | APPROVED_ENLISTED | APPROVED_REMOVED | REJECTED
+  adminNote      String?   @map("admin_note")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  resolvedAt     DateTime? @map("resolved_at")
+
+  book         Book  @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  claimantUser User? @relation(fields: [claimantUserId], references: [id], onDelete: SetNull)
+
+  @@index([bookId, status])
+  @@index([status, createdAt])
+  @@map("copyright_claims")
+}
+

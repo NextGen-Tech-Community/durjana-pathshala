@@ -11,6 +11,7 @@ import {
   Clock,
   Crown,
   Download,
+  FileText,
   Headphones,
   Languages,
   Loader2,
@@ -24,6 +25,7 @@ import {
   Search,
   SkipBack,
   SkipForward,
+  Sparkles,
   StickyNote,
   Trash2,
   Volume2,
@@ -34,6 +36,8 @@ import {
 import { useApp } from './AppProvider';
 import { pickLang } from '@/lib/i18n';
 import { formatDuration, toBnNumber } from '@/lib/utils';
+import { reconstructPdfTextFromItems, ocrCanvasToText } from '@/lib/banglaPdfText';
+import { GoogleAdSlot } from './GoogleAdSlot';
 
 type DisplayTheme = 'eink' | 'sepia' | 'light' | 'dark';
 type ReaderMode = 'READ' | 'LISTEN';
@@ -94,6 +98,10 @@ export function PdfReaderClient({
   const [loadingPdf, setLoadingPdf] = useState(access.canRead);
   const [pdfError, setPdfError] = useState('');
   const [syncBadge, setSyncBadge] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [viewType, setViewType] = useState<'pdf' | 'text'>('pdf');
+  const [textFontSize, setTextFontSize] = useState(19);
+  const [ocrProgress, setOcrProgress] = useState<number | null>(null);
+  const [rewardToast, setRewardToast] = useState('');
 
   // Side drawers
   const [activePanel, setActivePanel] = useState<'none' | 'bookmarks' | 'notes' | 'search' | 'meaning'>('none');
@@ -199,10 +207,19 @@ export function PdfReaderClient({
             addSeconds: secs,
           }),
         })
-          .then((r) => {
+          .then(async (r) => {
             if (r.ok) {
               setSyncBadge('saved');
               setTimeout(() => setSyncBadge('idle'), 1600);
+              try {
+                const data = await r.json();
+                if (data?.rewardNotice) {
+                  setRewardToast(data.rewardNotice);
+                  setTimeout(() => setRewardToast(''), 7000);
+                }
+              } catch {
+                // ignore
+              }
             }
           })
           .catch(() => setSyncBadge('idle'));
@@ -357,7 +374,7 @@ export function PdfReaderClient({
     };
   }, [access.canRead, book.id, lang]);
 
-  // Extract clean text from a PDF page for Read-Aloud Narration
+  // 4-Layer Accurate Bangla / English / Arabic PDF Text Extraction (Coordinate + Bijoy + Normalizer + OCR)
   const extractPageText = useCallback(
     async (pageNum: number): Promise<string> => {
       if (pageTextCache[pageNum]) return pageTextCache[pageNum];
@@ -367,15 +384,41 @@ export function PdfReaderClient({
         const page = await doc.getPage(pageNum);
         const content = await page.getTextContent();
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const joined = content.items.map((item: any) => item.str || '').join(' ').replace(/\s+/g, ' ').trim();
-        setPageTextCache((prev) => ({ ...prev, [pageNum]: joined }));
-        return joined;
+        const { text: reconstructed } = reconstructPdfTextFromItems(content.items as any[]);
+        let finalText = reconstructed;
+
+        // Layer 4: If scanned/image-only PDF (< 15 chars) and canvas is visible for this page, run client-side OCR
+        if (finalText.replace(/\s+/g, '').length < 15 && canvasRef.current && pageNum === pageRef.current) {
+          try {
+            setOcrProgress(1);
+            const ocrText = await ocrCanvasToText(canvasRef.current, book.language, (pct) => setOcrProgress(pct));
+            if (ocrText.trim().length > finalText.length) {
+              finalText = ocrText;
+            }
+          } catch {
+            // ignore OCR errors
+          } finally {
+            setOcrProgress(null);
+          }
+        }
+
+        if (finalText) {
+          setPageTextCache((prev) => ({ ...prev, [pageNum]: finalText }));
+        }
+        return finalText;
       } catch {
         return '';
       }
     },
-    [pageTextCache]
+    [book.language, pageTextCache]
   );
+
+  // Auto-extract clean page text whenever user switches to Clean E-Ink Text View or turns page in Text View
+  useEffect(() => {
+    if (viewType === 'text' && !loadingPdf && pdfDocRef.current) {
+      extractPageText(pageNumber);
+    }
+  }, [viewType, loadingPdf, pageNumber, extractPageText]);
 
   // Render high-DPI PDF canvas onto the E-Ink screen
   const renderPage = useCallback(async (pageNum: number, zoom: number, rot: number) => {
@@ -1040,6 +1083,21 @@ export function PdfReaderClient({
             </button>
             <button
               type="button"
+              onClick={() => setViewType((v) => (v === 'pdf' ? 'text' : 'pdf'))}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer ${
+                viewType === 'text' ? 'bg-[#B08943] text-white' : 'hover:bg-current/10'
+              }`}
+              title={lang === 'bn' ? 'PDF বা পরিষ্কার E-Ink টেক্সট ভিউ বদলান' : 'Switch between PDF & Clean E-Ink Text'}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">
+                {viewType === 'text'
+                  ? lang === 'bn' ? 'PDF ভিউ' : 'PDF'
+                  : lang === 'bn' ? 'টেক্সট ভিউ' : 'Text'}
+              </span>
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 if (activePanel === 'meaning') {
                   setActivePanel('none');
@@ -1153,8 +1211,98 @@ export function PdfReaderClient({
                 title={lang === 'bn' ? 'টুলবার লুকাতে/দেখাতে ট্যাপ করুন' : 'Tap center to toggle distraction-free view'}
                 className="cursor-pointer overflow-hidden rounded-lg"
               >
-                <canvas ref={canvasRef} className={`block ${canvasFilterClass}`} />
+                <canvas
+                  ref={canvasRef}
+                  className={`block ${canvasFilterClass} ${viewType === 'text' ? 'hidden' : ''}`}
+                />
+
+                {viewType === 'text' && (
+                  <div
+                    className="w-[min(86vw,680px)] min-h-[62vh] px-5 sm:px-10 py-6 sm:py-8 space-y-4 select-text"
+                    style={{ fontSize: `${textFontSize}px`, lineHeight: 1.85 }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="flex items-center justify-between gap-2 pb-3 border-b border-current/15 text-xs">
+                      <span className="font-semibold text-[#174236] dark:text-[#86CBB4] inline-flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        {lang === 'bn' ? 'পরিষ্কার E-Ink টেক্সট মোড (বিজয়/ইউনিকোড অটো-ফিক্সড)' : 'Clean E-Ink Text Mode'}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setTextFontSize((s) => Math.max(14, s - 2))}
+                          className="px-2 py-0.5 rounded border border-current/20 hover:bg-current/10 font-bold cursor-pointer"
+                        >
+                          A−
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTextFontSize((s) => Math.min(30, s + 2))}
+                          className="px-2 py-0.5 rounded border border-current/20 hover:bg-current/10 font-bold cursor-pointer"
+                        >
+                          A+
+                        </button>
+                      </div>
+                    </div>
+
+                    {ocrProgress !== null ? (
+                      <div className="py-12 text-center space-y-2 text-sm opacity-80">
+                        <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#174236]" />
+                        <p>
+                          {lang === 'bn'
+                            ? `স্ক্যান করা পৃষ্ঠা পড়া হচ্ছে (OCR ${ocrProgress}%)...`
+                            : `Scanning page text via OCR (${ocrProgress}%)...`}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="font-editorial space-y-3 whitespace-pre-wrap">
+                        {(pageTextCache[pageNumber] || '')
+                          .split(/(?<=[.!?\u0964\u061F])\s+|\n+/)
+                          .filter(Boolean)
+                          .map((line, i) => {
+                            const isActive =
+                              isSpeaking &&
+                              currentSpokenLine &&
+                              line.includes(currentSpokenLine.slice(0, 28));
+                            return (
+                              <span
+                                key={i}
+                                className={`inline transition-colors duration-300 rounded px-1 ${
+                                  isActive ? 'bg-[#B08943]/30 font-semibold' : ''
+                                }`}
+                              >
+                                {line}{' '}
+                              </span>
+                            );
+                          })}
+                        {!pageTextCache[pageNumber] && (
+                          <p className="text-sm opacity-65">
+                            {lang === 'bn' ? 'এই পৃষ্ঠার টেক্সট প্রস্তুত হচ্ছে...' : 'Extracting clean page text...'}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
+
+              {ocrProgress !== null && viewType === 'pdf' && (
+                <div className="mt-2 px-3 py-1.5 rounded-lg bg-[#174236]/10 text-[#174236] text-xs font-semibold flex items-center justify-center gap-2">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  {lang === 'bn'
+                    ? `স্ক্যান করা PDF থেকে বাংলা টেক্সট বের করা হচ্ছে (${ocrProgress}%)...`
+                    : `Running OCR on scanned page (${ocrProgress}%)...`}
+                </div>
+              )}
+
+              {rewardToast && (
+                <div className="mt-2.5 px-4 py-2.5 rounded-xl bg-[#174236] text-white text-xs font-semibold flex items-center justify-between gap-2 shadow-lg">
+                  <span>🎉 {rewardToast}</span>
+                  <button type="button" onClick={() => setRewardToast('')} className="opacity-75 hover:opacity-100 cursor-pointer">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
 
               {/* Subtle E-Ink Bottom Page Footer */}
               <div className="mt-2.5 px-2 flex items-center justify-between text-[10px] font-mono opacity-55">
@@ -1163,6 +1311,13 @@ export function PdfReaderClient({
                   {pageNumber} / {numPages} · {progressPct}%
                 </span>
               </div>
+            </div>
+          )}
+
+          {/* Non-intrusive Footer-Only Google AdSense Bar (Hidden for ৳20/mo Pro Subscribers) */}
+          {!isFullscreen && (
+            <div className="w-full max-w-3xl mt-8 rounded-xl overflow-hidden">
+              <GoogleAdSlot compact />
             </div>
           )}
         </div>
