@@ -802,9 +802,13 @@ export function PdfReaderClient({
     }
   };
 
-  // Keyboard shortcuts
+  // Keyboard shortcuts (also blocks Ctrl+S / Ctrl+P casual PDF saving)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 's' || e.key.toLowerCase() === 'p')) {
+        e.preventDefault();
+        return;
+      }
       if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.tagName === 'TEXTAREA') return;
       if (e.key === 'ArrowRight' || e.key === 'PageDown') {
         goToPage(pageRef.current + 1);
@@ -1213,6 +1217,7 @@ export function PdfReaderClient({
               >
                 <canvas
                   ref={canvasRef}
+                  onContextMenu={(e) => e.preventDefault()}
                   className={`block ${canvasFilterClass} ${viewType === 'text' ? 'hidden' : ''}`}
                 />
 

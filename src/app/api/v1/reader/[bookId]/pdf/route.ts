@@ -40,23 +40,13 @@ export async function GET(
       );
     }
 
-    if (asDownload && !access.canDownload) {
-      return NextResponse.json({ error: 'PDF download is disabled for this book' }, { status: 403 });
-    }
-
-    if (asDownload) {
-      await Promise.all([
-        prisma.book.update({
-          where: { id: book.id },
-          data: { downloadsCount: { increment: 1 } },
-        }),
-        prisma.downloadLog.create({
-          data: {
-            userId: user?.id ?? null,
-            bookId: book.id,
-          },
-        }),
-      ]);
+    // PDF download is strictly disabled site-wide (online reading & listening only)
+    const secFetchDest = req.headers.get('sec-fetch-dest') || '';
+    if (asDownload || secFetchDest === 'document') {
+      return NextResponse.json(
+        { error: 'PDF download is disabled. Please read or listen online in the E-Ink Reader.' },
+        { status: 403 }
+      );
     }
 
     if (book.pdfFileId) {

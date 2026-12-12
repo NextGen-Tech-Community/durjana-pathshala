@@ -120,9 +120,9 @@ export async function checkUserBookAccess(
   book: { id: string; bookType: 'FREE' | 'PREMIUM'; isDownloadable: boolean },
   userRole?: UserRole | null
 ) {
-  // Admins always have access
+  // Admins always have online read access (PDF downloads disabled site-wide)
   if (isAdminRole(userRole)) {
-    return { canRead: true, canDownload: true, reason: 'admin' as const };
+    return { canRead: true, canDownload: false, reason: 'admin' as const };
   }
 
   // Free books
@@ -134,7 +134,7 @@ export async function checkUserBookAccess(
     if (!userId && !allowGuest) {
       return { canRead: false, canDownload: false, reason: 'login_required' as const };
     }
-    return { canRead: true, canDownload: book.isDownloadable, reason: 'free' as const };
+    return { canRead: true, canDownload: false, reason: 'free' as const };
   }
 
   // Premium book requires logged-in user + active subscription or individual book purchase
@@ -162,7 +162,7 @@ export async function checkUserBookAccess(
   if (activeSub || bookPayment) {
     return {
       canRead: true,
-      canDownload: book.isDownloadable,
+      canDownload: false,
       reason: activeSub ? ('subscription' as const) : ('purchased' as const),
     };
   }
