@@ -1107,27 +1107,58 @@ export function AdminPanelClient() {
                   </div>
                 </div>
 
-                {/* Google AdSense Footer-Only Settings */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#EFE8DC]">
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">Google AdSense Publisher ID (ca-pub-...)</label>
-                    <input
-                      type="text"
-                      placeholder="ca-pub-xxxxxxxxxxxxxxxx"
-                      value={settings.adsense_client_id || ''}
-                      onChange={(e) => setSettings({ ...settings, adsense_client_id: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C4] text-sm font-mono"
-                    />
+                {/* Google AdSense Footer-Only Control Center */}
+                <div className="p-4 rounded-xl bg-[#F4F2EC] border border-[#E2DFD6] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold text-[#141413]">Google AdSense Control (Footer Only · Free Users)</h3>
+                      <p className="text-[11px] text-[#6B6860]">Paste your AdSense Publisher ID &amp; Slot ID — active ৳20/mo Pro users remain 100% Ad-Free.</p>
+                    </div>
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${settings.adsense_enabled !== 'false' ? 'bg-[#174236] text-white' : 'bg-[#D6D2C7] text-[#52504A]'}`}>
+                      {settings.adsense_enabled !== 'false' ? 'ADS ACTIVE' : 'ADS PAUSED'}
+                    </span>
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">Footer Ad Slot ID (Free Users Only)</label>
-                    <input
-                      type="text"
-                      placeholder="1234567890"
-                      value={settings.adsense_footer_slot || ''}
-                      onChange={(e) => setSettings({ ...settings, adsense_footer_slot: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C4] text-sm font-mono"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">Google AdSense Publisher ID / Key (ca-pub-...)</label>
+                      <input
+                        type="text"
+                        placeholder="ca-pub-xxxxxxxxxxxxxxxx"
+                        value={settings.adsense_client_id || ''}
+                        onChange={(e) => setSettings({ ...settings, adsense_client_id: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-[#DDD3C4] text-sm font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">Footer Ad Slot ID</label>
+                      <input
+                        type="text"
+                        placeholder="1234567890"
+                        value={settings.adsense_footer_slot || ''}
+                        onChange={(e) => setSettings({ ...settings, adsense_footer_slot: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-[#DDD3C4] text-sm font-mono"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-5 pt-1">
+                    <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={settings.adsense_enabled !== 'false'}
+                        onChange={(e) => setSettings({ ...settings, adsense_enabled: e.target.checked ? 'true' : 'false' })}
+                        className="accent-[#174236]"
+                      />
+                      Enable Footer Google Ads for Free Users
+                    </label>
+                    <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={settings.adsense_reader_footer !== 'false'}
+                        onChange={(e) => setSettings({ ...settings, adsense_reader_footer: e.target.checked ? 'true' : 'false' })}
+                        className="accent-[#174236]"
+                      />
+                      Show Slim Footer Ad Below E-Ink Reader (Never interrupts reading)
+                    </label>
                   </div>
                 </div>
 

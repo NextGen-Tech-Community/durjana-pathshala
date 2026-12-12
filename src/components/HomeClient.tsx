@@ -69,11 +69,15 @@ interface ContinueItem {
   };
 }
 
+interface CategoryShelf {
+  category: { id: string; name: string; nameBn: string; slug: string };
+  books: BookCardItem[];
+}
+
 interface HomeClientProps {
   categories: CategoryItem[];
   featuredBooks: BookCardItem[];
-  freeBooks: BookCardItem[];
-  premiumBooks: BookCardItem[];
+  categoryShelves: CategoryShelf[];
   audiobooks: AudiobookItem[];
   podcasts: PodcastItem[];
   continueReading: ContinueItem[];
@@ -84,8 +88,7 @@ interface HomeClientProps {
 export function HomeClient({
   categories,
   featuredBooks,
-  freeBooks,
-  premiumBooks,
+  categoryShelves,
   audiobooks,
   podcasts,
   continueReading,
@@ -391,56 +394,40 @@ export function HomeClient({
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-5 gap-y-8">
           {featuredBooks.map((book) => (
             <BookCard key={book.id} book={book} />
           ))}
         </div>
       </section>
 
-      {/* Free + Premium Books Shelves */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        <div className="space-y-6">
-          <div className="flex items-end justify-between border-b border-[#E6E3DB] pb-4">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#174236]">
-                {lang === 'bn' ? 'সবার জন্য উন্মুক্ত' : 'Open Access'}
-              </p>
-              <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#141413] mt-0.5">
-                {t.sections.freeBooks}
-              </h2>
+      {/* Rokomari-Style Category Shelves (6 Books per Category for Fast Loading) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        {categoryShelves.map((shelf) => (
+          <div key={shelf.category.id} className="space-y-5">
+            <div className="flex items-end justify-between border-b border-[#E6E3DB] pb-3.5">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#174236]">
+                  {lang === 'bn' ? 'ক্যাটাগরি সংগ্রহ' : 'Category Shelf'}
+                </p>
+                <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#141413] mt-0.5">
+                  {pickLang(lang, shelf.category.name, shelf.category.nameBn)}
+                </h2>
+              </div>
+              <Link
+                href={`/books?category=${shelf.category.slug}`}
+                className="text-xs sm:text-sm font-semibold text-[#174236] hover:underline flex items-center gap-1 shrink-0"
+              >
+                {t.sections.viewAll} <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
-            <Link href="/books?type=FREE" className="text-xs sm:text-sm font-semibold text-[#174236] hover:underline flex items-center gap-1">
-              {t.sections.viewAll} <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
-            {freeBooks.map((book) => (
-              <BookCard key={book.id} book={book} />
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-6">
-          <div className="flex items-end justify-between border-b border-[#E6E3DB] pb-4">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B08943]">
-                {lang === 'bn' ? 'প্রো মেম্বারশিপ কালেকশন' : 'Included in ৳20/mo Pass'}
-              </p>
-              <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#141413] mt-0.5">
-                {t.sections.premiumBooks}
-              </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-5 gap-y-8">
+              {shelf.books.map((book) => (
+                <BookCard key={book.id} book={book} />
+              ))}
             </div>
-            <Link href="/books?type=PREMIUM" className="text-xs sm:text-sm font-semibold text-[#141413] hover:underline flex items-center gap-1">
-              {t.sections.viewAll} <ArrowRight className="w-4 h-4" />
-            </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
-            {premiumBooks.map((book) => (
-              <BookCard key={book.id} book={book} />
-            ))}
-          </div>
-        </div>
+        ))}
       </section>
 
       {/* Audiobooks & Podcasts Matte E-Ink Shelf */}

@@ -1,9 +1,11 @@
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { Hind_Siliguri, Noto_Serif_Bengali, Fraunces } from 'next/font/google';
 import './globals.css';
 import { AppProvider } from '@/components/AppProvider';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { RouteProgressBar } from '@/components/RouteProgressBar';
 import { getSiteSettings } from '@/lib/utils';
 
 const hindSiliguri = Hind_Siliguri({
@@ -45,7 +47,10 @@ export default async function RootLayout({
       lang="bn"
       className={`${hindSiliguri.variable} ${notoSerifBengali.variable} ${fraunces.variable}`}
     >
-      <body className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1E1915]">
+      <body className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#141413]">
+        <Suspense fallback={null}>
+          <RouteProgressBar />
+        </Suspense>
         <AppProvider initialSettings={settings}>
           <Navbar />
           <main className="flex-1">{children}</main>

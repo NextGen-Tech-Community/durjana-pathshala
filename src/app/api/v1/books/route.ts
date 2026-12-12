@@ -8,13 +8,16 @@ export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
     const q = url.searchParams.get('q')?.trim() || '';
-    const category = url.searchParams.get('category') || '';
+    const category = url.searchParams.get('category')?.trim() || '';
+    const subcategory = url.searchParams.get('subcategory')?.trim() || '';
+    const author = url.searchParams.get('author')?.trim() || '';
+    const language = url.searchParams.get('language')?.trim() || '';
     const type = url.searchParams.get('type') || ''; // FREE | PREMIUM
     const sort = url.searchParams.get('sort') || 'latest';
     const featured = url.searchParams.get('featured') === '1';
     const includeAll = url.searchParams.get('all') === '1';
     const page = Math.max(1, Number(url.searchParams.get('page') || 1));
-    const limit = Math.min(50, Math.max(1, Number(url.searchParams.get('limit') || 20)));
+    const limit = Math.min(48, Math.max(1, Number(url.searchParams.get('limit') || 24)));
 
     const where: Prisma.BookWhereInput = {};
 
@@ -36,12 +39,20 @@ export async function GET(req: Request) {
     if (category) {
       where.category = { OR: [{ slug: category }, { id: category }] };
     }
+    if (subcategory) {
+      where.subcategory = subcategory;
+    }
+    if (author) {
+      where.author = { OR: [{ slug: author }, { id: author }] };
+    }
+    if (language && ['bn', 'en', 'ar', 'mixed'].includes(language)) {
+      where.language = language;
+    }
     if (q) {
       where.OR = [
         { title: { contains: q, mode: 'insensitive' } },
         { titleBn: { contains: q, mode: 'insensitive' } },
-        { description: { contains: q, mode: 'insensitive' } },
-        { descriptionBn: { contains: q, mode: 'insensitive' } },
+        { subcategory: { contains: q, mode: 'insensitive' } },
         { author: { name: { contains: q, mode: 'insensitive' } } },
         { author: { nameBn: { contains: q, mode: 'insensitive' } } },
       ];
@@ -59,11 +70,23 @@ export async function GET(req: Request) {
     const [books, total] = await Promise.all([
       prisma.book.findMany({
         where,
-        include: {
+        select: {
+          id: true,
+          title: true,
+          titleBn: true,
+          slug: true,
+          coverImage: true,
+          bookType: true,
+          price: true,
+          pageCount: true,
+          language: true,
+          subcategory: true,
+          viewsCount: true,
+          downloadsCount: true,
+          status: true,
+          isFeatured: true,
           category: { select: { id: true, name: true, nameBn: true, slug: true } },
           author: { select: { id: true, name: true, nameBn: true, slug: true } },
-          publisher: { select: { id: true, name: true, nameBn: true } },
-          _count: { select: { reviews: true, favorites: true } },
         },
         orderBy,
         skip: (page - 1) * limit,
@@ -74,7 +97,7 @@ export async function GET(req: Request) {
 
     return NextResponse.json({
       books: books.map((b) => ({ ...b, price: Number(b.price) })),
-      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+      pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
     });
   } catch (err) {
     console.error('Books GET error:', err);

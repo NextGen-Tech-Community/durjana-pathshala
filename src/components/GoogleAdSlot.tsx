@@ -21,10 +21,13 @@ declare global {
  */
 export function GoogleAdSlot({ compact = false }: GoogleAdSlotProps) {
   const { user, lang, settings } = useApp();
+  const isEnabled = settings.adsense_enabled !== 'false';
+  const isReaderAllowed = settings.adsense_reader_footer !== 'false';
   const clientId = settings.adsense_client_id?.trim() || '';
   const slotId = settings.adsense_footer_slot?.trim() || '';
 
   useEffect(() => {
+    if (!isEnabled || (compact && !isReaderAllowed)) return;
     if (!clientId || !slotId || user?.hasActiveSubscription) return;
     if (typeof window === 'undefined') return;
     try {
@@ -40,10 +43,10 @@ export function GoogleAdSlot({ compact = false }: GoogleAdSlotProps) {
     } catch {
       // ignore adblock / script errors
     }
-  }, [clientId, slotId, user?.hasActiveSubscription]);
+  }, [clientId, slotId, isEnabled, isReaderAllowed, compact, user?.hasActiveSubscription]);
 
-  // Paid ৳20/month subscribers enjoy a 100% ad-free experience
-  if (user?.hasActiveSubscription) {
+  // Respect Admin ON/OFF toggles & hide completely for paid ৳20/month Pro subscribers
+  if (!isEnabled || (compact && !isReaderAllowed) || user?.hasActiveSubscription) {
     return null;
   }
 

@@ -249,6 +249,7 @@ model Book {
   qualifiedViewsCount Int               @default(0) @map("qualified_views_count")
   downloadsCount      Int               @default(0) @map("downloads_count")
   categoryId          String            @map("category_id") @db.Uuid
+  subcategory         String?           @db.VarChar(180)
   authorId            String            @map("author_id") @db.Uuid
   publisherId         String?           @map("publisher_id") @db.Uuid
   createdById         String?           @map("created_by_id") @db.Uuid
@@ -272,7 +273,8 @@ model Book {
   walletTransactions WalletTransaction[]
 
   @@index([bookType, status])
-  @@index([categoryId])
+  @@index([categoryId, subcategory, status])
+  @@index([status, createdAt])
   @@index([authorId])
   @@index([isFeatured, isPopular])
   @@map("books")
