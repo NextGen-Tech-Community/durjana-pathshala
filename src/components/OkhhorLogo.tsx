@@ -14,13 +14,13 @@ interface OkhhorLogoProps {
  */
 export function OkhhorLogo({ variant = 'wordmark', dark = false, size = 'md' }: OkhhorLogoProps) {
   const iconBox =
-    size === 'lg' ? 'w-14 h-14' : size === 'sm' ? 'w-8 h-8' : 'w-10 h-10';
+    size === 'lg' ? 'w-16 h-16' : size === 'sm' ? 'w-9 h-9' : 'w-12 h-12';
 
   const emblem = (
     <div
-      className={`${iconBox} rounded-xl bg-[#0A2647] flex items-center justify-center shrink-0 shadow-sm border border-[#F2A922]/25`}
+      className={`${iconBox} rounded-xl bg-[#0A2647] flex items-center justify-center shrink-0 shadow-md border border-[#F2A922]/35`}
     >
-      <svg viewBox="0 0 64 64" className="w-[82%] h-[82%]" aria-hidden="true">
+      <svg viewBox="0 0 64 64" className="w-[85%] h-[85%]" aria-hidden="true">
         {/* Golden Fountain Pen Nib */}
         <path
           d="M32 4 L38 15 L35 20 L29 20 L26 15 Z"
@@ -35,7 +35,7 @@ export function OkhhorLogo({ variant = 'wordmark', dark = false, size = 'md' }: 
           y="42"
           textAnchor="middle"
           fill="#FFFFFF"
-          fontSize="26"
+          fontSize="27"
           fontWeight="800"
           fontFamily="var(--font-serif-bn), 'Noto Serif Bengali', serif"
         >
@@ -61,29 +61,29 @@ export function OkhhorLogo({ variant = 'wordmark', dark = false, size = 'md' }: 
   }
 
   return (
-    <div className="flex items-center gap-2.5 shrink-0">
+    <div className="flex items-center gap-3 shrink-0">
       {emblem}
       <div className="leading-none">
-        <div className="flex items-baseline gap-1.5">
+        <div className="flex items-baseline gap-2">
           <span
             className={`font-editorial font-bold tracking-tight ${
-              size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-base' : 'text-xl'
+              size === 'lg' ? 'text-3xl' : size === 'sm' ? 'text-lg' : 'text-2xl'
             } ${dark ? 'text-white' : 'text-[#0A2647]'}`}
           >
             অক্ষর
           </span>
-          <span className="h-3.5 w-[1.5px] bg-[#F2A922] self-center" />
+          <span className="h-4 w-[2px] bg-[#F2A922] self-center rounded-full" />
           <span
-            className={`font-sans font-extrabold tracking-[0.14em] uppercase ${
-              size === 'lg' ? 'text-sm' : 'text-[11px]'
+            className={`font-sans font-extrabold tracking-[0.15em] uppercase ${
+              size === 'lg' ? 'text-base' : size === 'sm' ? 'text-[11px]' : 'text-xs'
             } ${dark ? 'text-[#F2A922]' : 'text-[#0A2647]'}`}
           >
             OKHHOR
           </span>
         </div>
         <span
-          className={`block text-[10px] tracking-wide mt-0.5 ${
-            dark ? 'text-[#B5B2A8]' : 'text-[#6B6860]'
+          className={`block text-[10.5px] font-medium tracking-wide mt-0.5 ${
+            dark ? 'text-[#C4CCD8]' : 'text-[#5A5852]'
           }`}
         >
           অক্ষরে অক্ষরে জ্ঞানের পথে

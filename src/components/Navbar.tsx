@@ -68,10 +68,10 @@ export function Navbar() {
       </div>
 
       {/* Main Navigation */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
         {/* Brand Wordmark */}
         <Link href="/" className="shrink-0 group">
-          <OkhhorLogo size="sm" />
+          <OkhhorLogo size="md" />
         </Link>
 
         {/* Clean Minimal Desktop Links */}

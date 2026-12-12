@@ -15,6 +15,7 @@ import { useApp } from './AppProvider';
 import { pickLang } from '@/lib/i18n';
 import { toBnNumber } from '@/lib/utils';
 import { BookCard, BookCardItem } from './BookCard';
+import { OkhhorLoader } from './OkhhorLoader';
 
 interface CategoryFacet {
   id: string;
@@ -535,11 +536,12 @@ export function BooksCatalogClient({
         {/* Paginated Book Grid */}
         <div className="lg:col-span-9 space-y-8 relative">
           {loading && (
-            <div className="absolute inset-0 z-10 bg-[#F8F7F4]/65 backdrop-blur-[1px] rounded-2xl flex items-start justify-center pt-20">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#141413] text-white text-xs font-semibold shadow-lg">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#D8B46A]" />
-                {lang === 'bn' ? 'বই লোড হচ্ছে...' : 'Loading books...'}
-              </div>
+            <div className="absolute inset-0 z-10 bg-[#F8F7F4]/70 backdrop-blur-[1px] rounded-2xl flex items-start justify-center pt-20">
+              <OkhhorLoader
+                compact
+                dark
+                message={lang === 'bn' ? 'অক্ষর বই খুঁজছে...' : 'Loading Okhhor books...'}
+              />
             </div>
           )}
 

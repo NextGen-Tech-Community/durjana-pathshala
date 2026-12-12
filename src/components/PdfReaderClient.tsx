@@ -38,6 +38,7 @@ import { pickLang } from '@/lib/i18n';
 import { formatDuration, toBnNumber } from '@/lib/utils';
 import { reconstructPdfTextFromItems, ocrCanvasToText } from '@/lib/banglaPdfText';
 import { GoogleAdSlot } from './GoogleAdSlot';
+import { OkhhorLoader } from './OkhhorLoader';
 
 type DisplayTheme = 'eink' | 'sepia' | 'light' | 'dark';
 type ReaderMode = 'READ' | 'LISTEN';
@@ -1168,11 +1169,12 @@ export function PdfReaderClient({
       <div className="flex-1 flex relative overflow-hidden">
         <div className="flex-1 overflow-auto px-3 sm:px-6 pt-5 pb-40 flex flex-col items-center">
           {loadingPdf ? (
-            <div className="my-28 flex flex-col items-center gap-3">
-              <Loader2 className="w-7 h-7 animate-spin text-[#174236]" />
-              <p className="text-xs font-mono tracking-wider uppercase opacity-70">
-                {lang === 'bn' ? 'ই-ইঙ্ক ডিসপ্লে প্রস্তুত হচ্ছে...' : 'Preparing E-Ink Display...'}
-              </p>
+            <div className="my-20">
+              <OkhhorLoader
+                dark={theme === 'dark'}
+                message={lang === 'bn' ? 'অক্ষর ই-ইঙ্ক ডিসপ্লে প্রস্তুত হচ্ছে...' : 'Preparing Okhhor E-Ink Display...'}
+                subMessage={lang === 'bn' ? 'PDF স্ট্রিম হচ্ছে, কয়েক সেকেন্ড অপেক্ষা করুন' : 'Streaming PDF pages...'}
+              />
             </div>
           ) : pdfError ? (
             <div className="my-20 p-6 rounded-2xl bg-white text-red-700 border border-red-200 max-w-md text-center">
@@ -1545,6 +1547,16 @@ export function PdfReaderClient({
                   )}
                 </div>
               </div>
+
+              {isBufferingAudio && (
+                <div className="flex justify-center py-1">
+                  <OkhhorLoader
+                    compact
+                    dark
+                    message={lang === 'bn' ? 'নিউরাল অডিও ও বাংলা অর্থ প্রস্তুত হচ্ছে...' : 'Preparing Neural Audio...'}
+                  />
+                </div>
+              )}
 
               {currentSpokenLine && (
                 <div className="space-y-1 bg-white/[0.05] rounded-lg px-3 py-2 border border-white/10">
