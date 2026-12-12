@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { slugify, logActivity } from '@/lib/utils';
+import { sanitizeSafeUrl } from '@/lib/security';
 import { ContentAccessType, PublishStatus } from '@prisma/client';
 
 export async function POST(req: Request) {
@@ -76,7 +77,7 @@ export async function POST(req: Request) {
           : '/covers/cover-poetry-bengal.svg';
 
     const sourceName = String(body.sourceName || '').trim().slice(0, 200) || null;
-    const sourceUrl = String(body.sourceUrl || '').trim().slice(0, 500) || null;
+    const sourceUrl = sanitizeSafeUrl(body.sourceUrl);
 
     const book = await prisma.book.create({
       data: {

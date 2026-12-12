@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
+import { checkRateLimit } from '@/lib/security';
+import { logActivity } from '@/lib/utils';
 
 const MIN_WITHDRAWAL_BDT = 50;
 
@@ -87,36 +89,39 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  const rl = checkRateLimit(`wallet:${user.id}`, 5, 15 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
   try {
     const body = await req.json();
     const amount = Number(body.amount || 0);
     const method = body.method === 'NAGAD' ? 'NAGAD' : 'BKASH';
-    const accountNumber = String(body.accountNumber || '').trim();
+    const accountNumber = String(body.accountNumber || '').replace(/[^0-9+]/g, '').trim();
 
-    if (isNaN(amount) || amount < MIN_WITHDRAWAL_BDT) {
+    if (isNaN(amount) || !Number.isFinite(amount) || amount < MIN_WITHDRAWAL_BDT || amount > 50000) {
       return NextResponse.json(
         { error: `সর্বনিম্ন ৳${MIN_WITHDRAWAL_BDT} হলে টাকা তুলতে পারবেন।` },
         { status: 400 }
       );
     }
-    if (accountNumber.length < 10) {
+    if (accountNumber.length < 10 || accountNumber.length > 16) {
       return NextResponse.json({ error: 'সঠিক bKash বা Nagad নম্বর দিন।' }, { status: 400 });
     }
 
-    const dbUser = await prisma.user.findUnique({
-      where: { id: user.id },
-      select: { walletBalance: true },
-    });
-    const balance = Number(dbUser?.walletBalance || 0);
-    if (balance < amount) {
-      return NextResponse.json({ error: 'পর্যাপ্ত ব্যালেন্স নেই।' }, { status: 400 });
-    }
-
     const withdrawal = await prisma.$transaction(async (tx) => {
-      await tx.user.update({
-        where: { id: user.id },
+      // OWASP A06:2025 — Atomic balance check prevents double-spend race condition
+      const updated = await tx.user.updateMany({
+        where: { id: user.id, walletBalance: { gte: amount } },
         data: { walletBalance: { decrement: amount } },
       });
+      if (updated.count === 0) {
+        throw new Error('INSUFFICIENT_BALANCE');
+      }
       const wr = await tx.withdrawalRequest.create({
         data: {
           userId: user.id,
@@ -137,10 +142,21 @@ export async function POST(req: Request) {
       return wr;
     });
 
+    await logActivity({
+      userId: user.id,
+      action: 'WITHDRAWAL_REQUESTED',
+      entityType: 'WithdrawalRequest',
+      entityId: withdrawal.id,
+      details: `${method} ${accountNumber} · ৳${amount}`,
+    });
+
     return NextResponse.json({
       withdrawal: { ...withdrawal, amount: Number(withdrawal.amount) },
     });
   } catch (err) {
+    if (err instanceof Error && err.message === 'INSUFFICIENT_BALANCE') {
+      return NextResponse.json({ error: 'পর্যাপ্ত ব্যালেন্স নেই।' }, { status: 400 });
+    }
     console.error('Withdrawal POST error:', err);
     return NextResponse.json({ error: 'উইথড্র রিকোয়েস্ট পাঠানো যায়নি।' }, { status: 500 });
   }

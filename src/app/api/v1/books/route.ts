@@ -97,10 +97,17 @@ export async function GET(req: Request) {
       prisma.book.count({ where }),
     ]);
 
-    return NextResponse.json({
-      books: books.map((b) => ({ ...b, price: Number(b.price) })),
-      pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
-    });
+    return NextResponse.json(
+      {
+        books: books.map((b) => ({ ...b, price: Number(b.price) })),
+        pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+      },
+      {
+        headers: !includeAll
+          ? { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' }
+          : { 'Cache-Control': 'private, no-store' },
+      }
+    );
   } catch (err) {
     console.error('Books GET error:', err);
     return NextResponse.json({ error: 'Failed to load books' }, { status: 500 });

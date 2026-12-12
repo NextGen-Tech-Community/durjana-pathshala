@@ -1,5 +1,6 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
+import { unstable_cache } from 'next/cache';
 import { Hind_Siliguri, Noto_Serif_Bengali, Fraunces } from 'next/font/google';
 import './globals.css';
 import { AppProvider } from '@/components/AppProvider';
@@ -7,6 +8,12 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { RouteProgressBar } from '@/components/RouteProgressBar';
 import { getSiteSettings } from '@/lib/utils';
+
+const getCachedSiteSettings = unstable_cache(
+  async () => getSiteSettings(),
+  ['okhhor-site-settings-v1'],
+  { revalidate: 300 }
+);
 
 const hindSiliguri = Hind_Siliguri({
   subsets: ['bengali', 'latin'],
@@ -27,20 +34,21 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: 'Durjana Pathshala – দূর্জনা পাঠশালা | Bangla & English Digital Library',
+  title: 'অক্ষর | OKHHOR — অক্ষরে অক্ষরে জ্ঞানের পথে | Digital Library Platform',
   description:
-    'Read Free & Premium Bangla and English PDF books online, download for offline study, and enjoy Audiobooks & Podcasts with our ৳20/month Reader Pass.',
+    'অক্ষর (OKHHOR) — A World of Books & Knowledge. Read 20,000+ Bangla, English & Arabic PDF books on our Magnetic E-Ink Reader with Neural Audio & Bangla Meaning.',
   manifest: '/manifest.json',
+  icons: {
+    icon: '/favicon.svg',
+  },
 };
-
-export const dynamic = 'force-dynamic';
 
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const settings = await getSiteSettings();
+  const settings = await getCachedSiteSettings();
 
   return (
     <html

@@ -7,8 +7,8 @@ export function pickLang(lang: Lang, en?: string | null, bn?: string | null): st
 
 export const dictionary = {
   bn: {
-    brand: 'দূর্জনা পাঠশালা',
-    brandSub: 'ডিজিটাল লাইব্রেরি',
+    brand: 'অক্ষর',
+    brandSub: 'অক্ষরে অক্ষরে জ্ঞানের পথে',
     nav: {
       home: 'হোম',
       books: 'বইসমূহ',
@@ -119,8 +119,8 @@ export const dictionary = {
     },
   },
   en: {
-    brand: 'Durjana Pathshala',
-    brandSub: 'Digital Library',
+    brand: 'OKHHOR',
+    brandSub: 'Discover Knowledge, One Letter at a Time.',
     nav: {
       home: 'Home',
       books: 'Books',

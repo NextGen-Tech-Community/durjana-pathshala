@@ -3,13 +3,23 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { verifyPassword, setSessionCookie } from '@/lib/auth';
 import { logActivity } from '@/lib/utils';
+import { checkRateLimit, getClientIp } from '@/lib/security';
 
 const loginSchema = z.object({
-  identifier: z.string().min(3), // email or phone
-  password: z.string().min(1),
+  identifier: z.string().min(3).max(190), // email or phone
+  password: z.string().min(1).max(200),
 });
 
 export async function POST(req: Request) {
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`login:${ip}`, 10, 15 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Too many login attempts. Please wait a few minutes and try again.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
   try {
     const body = await req.json();
     const parsed = loginSchema.safeParse({
@@ -28,6 +38,7 @@ export async function POST(req: Request) {
     });
 
     if (!user) {
+      await logActivity({ action: 'LOGIN_FAILED', entityType: 'SECURITY', details: `Unknown identifier from ${ip}` });
       return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
     }
     if (user.status === 'BLOCKED') {
@@ -36,6 +47,13 @@ export async function POST(req: Request) {
 
     const valid = await verifyPassword(parsed.data.password, user.passwordHash);
     if (!valid) {
+      await logActivity({
+        userId: user.id,
+        action: 'LOGIN_FAILED',
+        entityType: 'SECURITY',
+        entityId: user.id,
+        details: `Wrong password from ${ip}`,
+      });
       return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
     }
 

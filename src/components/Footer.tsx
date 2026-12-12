@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { BookOpen, Mail, Phone, ShieldAlert } from 'lucide-react';
 import { useApp } from './AppProvider';
 import { GoogleAdSlot } from './GoogleAdSlot';
+import { OkhhorLogo } from './OkhhorLogo';
 
 export function Footer() {
   const { lang, t, settings } = useApp();
@@ -16,29 +17,19 @@ export function Footer() {
   }
 
   return (
-    <footer className="mt-20 border-t border-[#E6E3DB] bg-[#141413] text-[#D4D1C8]">
+    <footer className="mt-20 border-t border-[#E6E3DB] bg-[#0A192F] text-[#D4D1C8]">
       {/* Non-intrusive Footer-Only Google AdSense Unit (Auto-hidden for ৳20/mo Pro users) */}
       <GoogleAdSlot />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-4 gap-10">
         <div className="md:col-span-2 space-y-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-[#174236] text-white flex items-center justify-center">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-editorial text-xl font-bold text-white">
-                {lang === 'bn' ? settings.site_name_bn || t.brand : settings.site_name || t.brand}
-              </h3>
-              <p className="text-xs text-[#A89E92]">{t.brandSub}</p>
-            </div>
-          </div>
-          <p className="text-sm text-[#BFB5A8] max-w-md leading-relaxed">
+          <OkhhorLogo dark size="md" />
+          <p className="text-sm text-[#C4CCD8] max-w-md leading-relaxed">
             {lang === 'bn'
               ? settings.tagline_bn ||
-                'বাংলা, ইংরেজি ও আরবি PDF বই, নিউরাল অডিওবুক এবং পডকাস্টের বিশ্বস্ত ডিজিটাল পাঠাগার। মাসিক মাত্র ৳২০-এ বিজ্ঞাপনমুক্ত জ্ঞানচর্চা, আর পড়ে ও লিখে আয় করার সুযোগ।'
+                'অক্ষর — আপনার জ্ঞানচর্চার ডিজিটাল ঠিকানা। প্রতিটি অক্ষরে জ্ঞানের নতুন দরজা, প্রতিটি বইয়ে নতুন পৃথিবী। ই-ইঙ্ক রিডার, নিউরাল অডিওবুক ও পডকাস্ট এখন সবার হাতের নাগালে।'
               : settings.tagline ||
-                'Trusted Bangla, English & Arabic digital library with Magnetic E-Ink reading, neural audio with Bangla meaning, and Reader & Author earnings.'}
+                'OKHHOR — A World of Books & Knowledge. Discover Knowledge, One Letter at a Time with our Magnetic E-Ink Reader, Neural Audiobooks & Podcasts.'}
           </p>
           <div className="flex flex-wrap gap-4 text-xs text-[#A89E92]">
             <span className="flex items-center gap-1.5">

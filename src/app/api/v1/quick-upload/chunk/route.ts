@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { assembleStoredFileBuffer, countPdfPages } from '@/lib/storage';
+import { isValidPdfMagicBytes } from '@/lib/security';
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();
@@ -29,6 +30,14 @@ export async function POST(req: Request) {
 
     const arrayBuf = await chunkBlob.arrayBuffer();
     const bytes = new Uint8Array(arrayBuf);
+
+    // OWASP A08:2025 — Verify PDF magic header (%PDF-) on first chunk
+    if (chunkIndex === 0 && !isValidPdfMagicBytes(bytes)) {
+      return NextResponse.json(
+        { error: 'Invalid PDF file signature. Only authentic PDF documents are allowed.' },
+        { status: 400 }
+      );
+    }
 
     await prisma.storedFileChunk.upsert({
       where: { fileId_chunkIndex: { fileId, chunkIndex } },

@@ -16,6 +16,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useApp } from './AppProvider';
+import { OkhhorLogo } from './OkhhorLogo';
 
 export function Navbar() {
   const { lang, toggleLang, t, user, logout, settings } = useApp();
@@ -69,18 +70,8 @@ export function Navbar() {
       {/* Main Navigation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand Wordmark */}
-        <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-          <div className="w-8 h-8 rounded-lg bg-[#141413] text-[#F8F7F4] flex items-center justify-center group-hover:bg-[#174236] transition-colors">
-            <BookOpen className="w-4 h-4" />
-          </div>
-          <div className="leading-none">
-            <span className="block font-editorial text-lg font-bold text-[#141413] tracking-tight">
-              {lang === 'bn' ? settings.site_name_bn || t.brand : settings.site_name || t.brand}
-            </span>
-            <span className="block text-[10px] text-[#7A7770] tracking-widest uppercase mt-0.5">
-              {lang === 'bn' ? 'ই-ইঙ্ক ডিজিটাল পাঠাগার' : 'E-Ink Digital Library'}
-            </span>
-          </div>
+        <Link href="/" className="shrink-0 group">
+          <OkhhorLogo size="sm" />
         </Link>
 
         {/* Clean Minimal Desktop Links */}

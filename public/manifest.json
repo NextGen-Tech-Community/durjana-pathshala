@@ -1,16 +1,16 @@
 {
-  "name": "Durjana Pathshala – Digital Library",
-  "short_name": "Durjana Pathshala",
-  "description": "Bangla & English Digital Library, PDF Reader, Audiobooks & Podcasts",
+  "name": "অক্ষর | OKHHOR – Digital Library Platform",
+  "short_name": "অক্ষর OKHHOR",
+  "description": "অক্ষরে অক্ষরে জ্ঞানের পথে · A World of Books & Knowledge — Bangla, English & Arabic E-Ink Digital Library, Neural Audiobooks & Podcasts.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF7F2",
-  "theme_color": "#9E3A24",
+  "background_color": "#F8F7F4",
+  "theme_color": "#0A2647",
   "icons": [
     {
-      "src": "/covers/cover-novel-river.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg"
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ]
 }

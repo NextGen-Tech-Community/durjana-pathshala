@@ -2,10 +2,11 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
+import { OkhhorLogo } from './OkhhorLogo';
 
 /**
- * Instant global top loading progress bar for Next.js App Router transitions.
- * Fires immediately when a user clicks any internal link so the UI never feels frozen.
+ * Branded অক্ষর | OKHHOR instant top progress bar + floating page-turn loader pill.
+ * Fires immediately on any link click so users always get instant visual feedback.
  */
 export function RouteProgressBar() {
   const pathname = usePathname();
@@ -14,7 +15,7 @@ export function RouteProgressBar() {
   const [progress, setProgress] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Stop bar when route changes
+  // Stop loader when navigation completes
   useEffect(() => {
     if (timerRef.current) clearInterval(timerRef.current);
     if (active) {
@@ -28,7 +29,7 @@ export function RouteProgressBar() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, searchParams?.toString()]);
 
-  // Start bar immediately on any internal anchor click
+  // Start loader immediately on internal link click
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -41,7 +42,7 @@ export function RouteProgressBar() {
       if (href === currentUrl) return;
 
       setActive(true);
-      setProgress(22);
+      setProgress(24);
       if (timerRef.current) clearInterval(timerRef.current);
       timerRef.current = setInterval(() => {
         setProgress((prev) => (prev >= 88 ? 88 : prev + Math.max(2, (90 - prev) * 0.14)));
@@ -58,13 +59,35 @@ export function RouteProgressBar() {
   if (!active && progress === 0) return null;
 
   return (
-    <div className="fixed top-0 inset-x-0 z-[100] pointer-events-none">
-      <div className="h-[3px] w-full bg-transparent overflow-hidden">
-        <div
-          className="h-full bg-gradient-to-r from-[#174236] via-[#B08943] to-[#174236] transition-all duration-150 ease-out shadow-[0_0_8px_rgba(23,66,54,0.45)]"
-          style={{ width: `${progress}%` }}
-        />
+    <>
+      {/* Crisp Navy + Gold Top Progress Ribbon */}
+      <div className="fixed top-0 inset-x-0 z-[100] pointer-events-none">
+        <div className="h-[3.5px] w-full bg-transparent overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-[#0A2647] via-[#F2A922] to-[#174236] transition-all duration-150 ease-out shadow-[0_0_10px_rgba(242,169,34,0.6)]"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
       </div>
-    </div>
+
+      {/* Subtle Floating অক্ষর Branded Loader Pill */}
+      {active && progress < 100 && (
+        <div className="fixed bottom-5 right-5 z-[99] pointer-events-none">
+          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#0A2647]/95 text-white shadow-2xl border border-[#F2A922]/30 backdrop-blur-md">
+            <div className="animate-pulse">
+              <OkhhorLogo variant="icon" size="sm" />
+            </div>
+            <div className="leading-tight pr-1">
+              <span className="block text-xs font-bold tracking-wide text-[#F2A922]">
+                অক্ষর লোড হচ্ছে...
+              </span>
+              <span className="block text-[10px] text-white/70">
+                Loading page
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
