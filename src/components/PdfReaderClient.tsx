@@ -12,6 +12,7 @@ import {
   Crown,
   Download,
   Headphones,
+  Languages,
   Loader2,
   Lock,
   Maximize2,
@@ -95,7 +96,7 @@ export function PdfReaderClient({
   const [syncBadge, setSyncBadge] = useState<'idle' | 'saving' | 'saved'>('idle');
 
   // Side drawers
-  const [activePanel, setActivePanel] = useState<'none' | 'bookmarks' | 'notes' | 'search'>('none');
+  const [activePanel, setActivePanel] = useState<'none' | 'bookmarks' | 'notes' | 'search' | 'meaning'>('none');
   const [bookmarks, setBookmarks] = useState(initialBookmarks);
   const [notes, setNotes] = useState(initialNotes);
   const [newNote, setNewNote] = useState('');
@@ -103,32 +104,52 @@ export function PdfReaderClient({
   const [searchHits, setSearchHits] = useState<SearchHit[]>([]);
   const [searching, setSearching] = useState(false);
 
-  // Unified Listen (Read-Aloud Page Sync) state
+  // Page-level Bangla meaning panel (works in Read mode too)
+  const [pageMeaningMap, setPageMeaningMap] = useState<Record<number, string>>({});
+  const [loadingPageMeaning, setLoadingPageMeaning] = useState(false);
+
+  // Unified Listen (Neural Multilingual Voice + Bangla Meaning Sync) state
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isBufferingAudio, setIsBufferingAudio] = useState(false);
   const [speechRate, setSpeechRate] = useState(1);
   const [autoTurnPages, setAutoTurnPages] = useState(true);
+  const [speakWithMeaning, setSpeakWithMeaning] = useState(true);
+  const [voiceGender, setVoiceGender] = useState<'female' | 'male'>('female');
   const [sleepMinutes, setSleepMinutes] = useState(0);
   const [sleepRemaining, setSleepRemaining] = useState(0);
   const [currentSpokenLine, setCurrentSpokenLine] = useState('');
+  const [currentMeaningLine, setCurrentMeaningLine] = useState('');
+  const [currentSpokenLang, setCurrentSpokenLang] = useState<'bn' | 'en' | 'ar'>('bn');
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoiceURI, setSelectedVoiceURI] = useState('');
   const [speechSupported, setSpeechSupported] = useState(true);
   const [pageTextCache, setPageTextCache] = useState<Record<number, string>>({});
 
-  // Refs to avoid stale closures during speech callbacks & pagehide beacon
+  // Refs to avoid stale closures during audio callbacks & pagehide beacon
   const pageRef = useRef(pageNumber);
   const numPagesRef = useRef(numPages);
   const modeRef = useRef(mode);
   const autoTurnRef = useRef(autoTurnPages);
+  const speakWithMeaningRef = useRef(speakWithMeaning);
+  const voiceGenderRef = useRef(voiceGender);
   const speechRateRef = useRef(speechRate);
   const isSpeakingRef = useRef(isSpeaking);
   const speechSessionRef = useRef(0);
+  const audioElRef = useRef<HTMLAudioElement | null>(null);
+  const audioBlobUrlRef = useRef<string | null>(null);
 
   useEffect(() => { pageRef.current = pageNumber; }, [pageNumber]);
   useEffect(() => { numPagesRef.current = numPages; }, [numPages]);
   useEffect(() => { modeRef.current = mode; }, [mode]);
   useEffect(() => { autoTurnRef.current = autoTurnPages; }, [autoTurnPages]);
-  useEffect(() => { speechRateRef.current = speechRate; }, [speechRate]);
+  useEffect(() => { speakWithMeaningRef.current = speakWithMeaning; }, [speakWithMeaning]);
+  useEffect(() => { voiceGenderRef.current = voiceGender; }, [voiceGender]);
+  useEffect(() => {
+    speechRateRef.current = speechRate;
+    if (audioElRef.current) {
+      audioElRef.current.playbackRate = speechRate;
+    }
+  }, [speechRate]);
   useEffect(() => { isSpeakingRef.current = isSpeaking; }, [isSpeaking]);
 
   const title = pickLang(lang, book.title, book.titleBn);
@@ -236,7 +257,7 @@ export function PdfReaderClient({
   // Load browser SpeechSynthesis voices
   useEffect(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setSpeechSupported(false);
+      setSpeechSupported(true);
       return;
     }
     const loadVoices = () => {
@@ -246,7 +267,9 @@ export function PdfReaderClient({
         setSelectedVoiceURI((prev) => {
           if (prev) return prev;
           const preferred =
-            available.find((v) => v.lang.toLowerCase().startsWith('en')) || available[0];
+            available.find((v) => v.lang.toLowerCase().startsWith('bn')) ||
+            available.find((v) => v.lang.toLowerCase().startsWith('en')) ||
+            available[0];
           return preferred?.voiceURI || '';
         });
       }
@@ -255,6 +278,13 @@ export function PdfReaderClient({
     window.speechSynthesis.onvoiceschanged = loadVoices;
     return () => {
       window.speechSynthesis.cancel();
+      if (audioElRef.current) {
+        audioElRef.current.pause();
+        audioElRef.current.src = '';
+      }
+      if (audioBlobUrlRef.current) {
+        URL.revokeObjectURL(audioBlobUrlRef.current);
+      }
     };
   }, []);
 
@@ -264,11 +294,16 @@ export function PdfReaderClient({
     const id = setInterval(() => {
       setSleepRemaining((prev) => {
         if (prev <= 1) {
+          speechSessionRef.current++;
+          if (audioElRef.current) {
+            audioElRef.current.pause();
+            audioElRef.current.src = '';
+          }
           if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-            speechSessionRef.current++;
             window.speechSynthesis.cancel();
           }
           setIsSpeaking(false);
+          setIsBufferingAudio(false);
           setSleepMinutes(0);
           return 0;
         }
@@ -390,93 +425,297 @@ export function PdfReaderClient({
     }
   }, [loadingPdf, pageNumber, scale, rotation, renderPage]);
 
+  const detectSentenceLang = useCallback((sentence: string): 'bn' | 'en' | 'ar' => {
+    const bnCount = sentence.match(/[\u0980-\u09FF]/g)?.length ?? 0;
+    const arCount = sentence.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g)?.length ?? 0;
+    const enCount = sentence.match(/[A-Za-z]/g)?.length ?? 0;
+    if (arCount > bnCount && arCount > enCount) return 'ar';
+    if (bnCount >= enCount && bnCount > 0) return 'bn';
+    return 'en';
+  }, []);
+
   const stopSpeech = useCallback(() => {
     speechSessionRef.current++;
+    if (audioElRef.current) {
+      audioElRef.current.pause();
+      audioElRef.current.onended = null;
+      audioElRef.current.onerror = null;
+      audioElRef.current.src = '';
+    }
+    if (audioBlobUrlRef.current) {
+      URL.revokeObjectURL(audioBlobUrlRef.current);
+      audioBlobUrlRef.current = null;
+    }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
     setIsSpeaking(false);
+    setIsBufferingAudio(false);
   }, []);
 
-  // Core Unified Page-by-Page Speech Engine (auto-advances page & saves to DB!)
-  const startSpeakingPage = useCallback(
-    async (targetPage: number) => {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-      const sessionId = ++speechSessionRef.current;
-      window.speechSynthesis.cancel();
+  const fetchNeuralAudioBlob = useCallback(
+    async (text: string, targetLang: 'bn' | 'en' | 'ar'): Promise<Blob | null> => {
+      try {
+        const voicePref = `${targetLang}-${voiceGenderRef.current}`;
+        const res = await fetch('/api/v1/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text,
+            lang: targetLang,
+            voice: voicePref,
+            rate: 1,
+          }),
+        });
+        if (!res.ok) return null;
+        const blob = await res.blob();
+        return blob.size > 100 ? blob : null;
+      } catch {
+        return null;
+      }
+    },
+    []
+  );
 
-      setIsSpeaking(true);
-      const text = await extractPageText(targetPage);
-      if (speechSessionRef.current !== sessionId) return;
+  const fetchBanglaMeaning = useCallback(
+    async (text: string, fromLang: 'en' | 'ar' | 'auto'): Promise<string> => {
+      try {
+        const res = await fetch('/api/v1/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, from: fromLang, to: 'bn' }),
+        });
+        if (!res.ok) return '';
+        const data = await res.json();
+        return typeof data.translation === 'string' ? data.translation.trim() : '';
+      } catch {
+        return '';
+      }
+    },
+    []
+  );
 
-      const cleanText =
-        text ||
-        `Page ${targetPage} of ${book.title}.`;
-
-      // Split into natural readable sentences/chunks so SpeechSynthesis never stalls on long pages
-      const chunks =
-        cleanText
-          .match(/[^.!?\u0964]+[.!?\u0964]*/g)
-          ?.map((s) => s.trim())
-          .filter(Boolean) || [cleanText];
-
-      let idx = 0;
-
-      const speakNextChunk = () => {
-        if (speechSessionRef.current !== sessionId) return;
-        if (idx >= chunks.length) {
-          // Finished this page! Auto-advance to next page & sync unified cursor to Neon DB!
-          if (autoTurnRef.current && targetPage < numPagesRef.current) {
-            const nextPage = targetPage + 1;
-            setPageNumber(nextPage);
-            setPageInput(String(nextPage));
-            setPageFlipKey((k) => k + 1);
-            persistProgress(nextPage, numPagesRef.current, 'LISTEN', 12);
-            startSpeakingPage(nextPage);
-          } else {
-            setIsSpeaking(false);
-            setCurrentSpokenLine('');
-          }
+  const playAudioBlob = useCallback(
+    (blob: Blob, sessionId: number): Promise<boolean> => {
+      return new Promise((resolve) => {
+        if (speechSessionRef.current !== sessionId) {
+          resolve(false);
           return;
         }
+        if (audioBlobUrlRef.current) {
+          URL.revokeObjectURL(audioBlobUrlRef.current);
+        }
+        const url = URL.createObjectURL(blob);
+        audioBlobUrlRef.current = url;
+        if (!audioElRef.current) {
+          audioElRef.current = new Audio();
+        }
+        const audio = audioElRef.current;
+        audio.src = url;
+        audio.playbackRate = speechRateRef.current;
+        audio.onended = () => resolve(speechSessionRef.current === sessionId);
+        audio.onerror = () => resolve(false);
+        audio.play().catch(() => resolve(false));
+      });
+    },
+    []
+  );
 
-        const sentence = chunks[idx++];
-        setCurrentSpokenLine(sentence);
-        const utter = new SpeechSynthesisUtterance(sentence);
+  const speakBrowserFallback = useCallback(
+    (text: string, targetLang: 'bn' | 'en' | 'ar', sessionId: number): Promise<void> => {
+      return new Promise((resolve) => {
+        if (typeof window === 'undefined' || !('speechSynthesis' in window) || speechSessionRef.current !== sessionId) {
+          resolve();
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(text);
         utter.rate = speechRateRef.current;
-
-        const hasBangla = /[\u0980-\u09FF]/.test(sentence);
         const allVoices = window.speechSynthesis.getVoices();
+        const prefix = targetLang === 'bn' ? 'bn' : targetLang === 'ar' ? 'ar' : 'en';
         const chosen =
-          (hasBangla ? allVoices.find((v) => v.lang.toLowerCase().startsWith('bn')) : null) ||
+          allVoices.find((v) => v.lang.toLowerCase().startsWith(prefix)) ||
           allVoices.find((v) => v.voiceURI === selectedVoiceURI) ||
-          allVoices.find((v) => v.lang.toLowerCase().startsWith('en')) ||
           allVoices[0];
-
         if (chosen) {
           utter.voice = chosen;
           utter.lang = chosen.lang;
         } else {
-          utter.lang = hasBangla ? 'bn-BD' : 'en-US';
+          utter.lang = targetLang === 'bn' ? 'bn-BD' : targetLang === 'ar' ? 'ar-SA' : 'en-US';
         }
-
-        utter.onend = () => {
-          if (speechSessionRef.current === sessionId) {
-            speakNextChunk();
-          }
-        };
-        utter.onerror = () => {
-          if (speechSessionRef.current === sessionId) {
-            setIsSpeaking(false);
-          }
-        };
-
+        utter.onend = () => resolve();
+        utter.onerror = () => resolve();
         window.speechSynthesis.speak(utter);
+      });
+    },
+    [selectedVoiceURI]
+  );
+
+  // Load full page Bangla meaning for the side drawer (works in Read mode too!)
+  const loadPageMeaning = useCallback(
+    async (targetPage: number) => {
+      if (pageMeaningMap[targetPage]) return;
+      setLoadingPageMeaning(true);
+      try {
+        const text = await extractPageText(targetPage);
+        if (!text) {
+          setPageMeaningMap((prev) => ({
+            ...prev,
+            [targetPage]: 'এই পৃষ্ঠায় কোনো টেক্সট পাওয়া যায়নি (হয়তো এটি স্ক্যান করা ছবি)।',
+          }));
+          return;
+        }
+        const translated = await fetchBanglaMeaning(text.slice(0, 2200), 'auto');
+        setPageMeaningMap((prev) => ({
+          ...prev,
+          [targetPage]: translated || text,
+        }));
+      } finally {
+        setLoadingPageMeaning(false);
+      }
+    },
+    [extractPageText, fetchBanglaMeaning, pageMeaningMap]
+  );
+
+  // Core Unified Page-by-Page Neural Voice + Bangla Meaning Engine (auto-advances page & saves to DB!)
+  const startSpeakingPage = useCallback(
+    async (targetPage: number) => {
+      if (typeof window === 'undefined') return;
+      const sessionId = ++speechSessionRef.current;
+      if (audioElRef.current) {
+        audioElRef.current.pause();
+        audioElRef.current.src = '';
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      setIsSpeaking(true);
+      setIsBufferingAudio(true);
+      setCurrentMeaningLine('');
+
+      const text = await extractPageText(targetPage);
+      if (speechSessionRef.current !== sessionId) return;
+
+      const cleanText = text || `Page ${targetPage} of ${book.title}.`;
+
+      // Split into natural readable sentences across Bangla (।), English (.!?), and Arabic (؟،.)
+      const rawSentences =
+        cleanText
+          .match(/[^.!?\u0964\u061F]+[.!?\u0964\u061F]*/g)
+          ?.map((s) => s.trim())
+          .filter((s) => s.length > 1) || [cleanText];
+
+      // Merge very short fragments & split overly long ones (~280 chars max per neural clip)
+      const chunks: string[] = [];
+      for (const s of rawSentences) {
+        if (s.length > 320) {
+          let rem = s;
+          while (rem.length > 280) {
+            let cut = rem.lastIndexOf(' ', 280);
+            if (cut < 80) cut = 280;
+            chunks.push(rem.slice(0, cut).trim());
+            rem = rem.slice(cut).trim();
+          }
+          if (rem) chunks.push(rem);
+        } else if (chunks.length > 0 && chunks[chunks.length - 1].length < 45 && detectSentenceLang(chunks[chunks.length - 1]) === detectSentenceLang(s)) {
+          chunks[chunks.length - 1] = `${chunks[chunks.length - 1]} ${s}`;
+        } else {
+          chunks.push(s);
+        }
+      }
+
+      type PreparedChunk = {
+        sentence: string;
+        lang: 'bn' | 'en' | 'ar';
+        audioBlob: Blob | null;
+        meaning: string;
+        meaningBlob: Blob | null;
       };
 
-      speakNextChunk();
+      const prepareChunk = async (sentence: string): Promise<PreparedChunk> => {
+        const sLang = detectSentenceLang(sentence);
+        const wantMeaning = speakWithMeaningRef.current && (sLang === 'en' || sLang === 'ar');
+
+        const [audioBlob, meaning] = await Promise.all([
+          fetchNeuralAudioBlob(sentence, sLang),
+          wantMeaning ? fetchBanglaMeaning(sentence, sLang) : Promise.resolve(''),
+        ]);
+
+        const meaningBlob =
+          wantMeaning && meaning && meaning !== sentence
+            ? await fetchNeuralAudioBlob(meaning, 'bn')
+            : null;
+
+        return { sentence, lang: sLang, audioBlob, meaning, meaningBlob };
+      };
+
+      let nextPromise: Promise<PreparedChunk> | null = chunks.length > 0 ? prepareChunk(chunks[0]) : null;
+
+      for (let i = 0; i < chunks.length; i++) {
+        if (speechSessionRef.current !== sessionId) return;
+
+        setIsBufferingAudio(true);
+        const current = await (nextPromise || prepareChunk(chunks[i]));
+        if (speechSessionRef.current !== sessionId) return;
+        setIsBufferingAudio(false);
+
+        // Prefetch the next sentence while current plays!
+        nextPromise = i + 1 < chunks.length ? prepareChunk(chunks[i + 1]) : null;
+
+        setCurrentSpokenLine(current.sentence);
+        setCurrentSpokenLang(current.lang);
+        setCurrentMeaningLine(current.meaning || '');
+
+        // 1. Speak the original sentence in its natural neural voice (BN / EN / AR)
+        let played = false;
+        if (current.audioBlob) {
+          played = await playAudioBlob(current.audioBlob, sessionId);
+        }
+        if (!played && speechSessionRef.current === sessionId) {
+          await speakBrowserFallback(current.sentence, current.lang, sessionId);
+        }
+        if (speechSessionRef.current !== sessionId) return;
+
+        // 2. If English or Arabic and Bangla Meaning mode is ON, speak the Bangla meaning right after!
+        if (speakWithMeaningRef.current && current.meaning && current.lang !== 'bn') {
+          let meaningPlayed = false;
+          if (current.meaningBlob) {
+            meaningPlayed = await playAudioBlob(current.meaningBlob, sessionId);
+          }
+          if (!meaningPlayed && speechSessionRef.current === sessionId) {
+            await speakBrowserFallback(current.meaning, 'bn', sessionId);
+          }
+          if (speechSessionRef.current !== sessionId) return;
+        }
+      }
+
+      // Finished this page! Auto-advance to next page & sync unified cursor to Neon DB!
+      if (speechSessionRef.current === sessionId) {
+        if (autoTurnRef.current && targetPage < numPagesRef.current) {
+          const nextPage = targetPage + 1;
+          setPageNumber(nextPage);
+          setPageInput(String(nextPage));
+          setPageFlipKey((k) => k + 1);
+          persistProgress(nextPage, numPagesRef.current, 'LISTEN', 12);
+          startSpeakingPage(nextPage);
+        } else {
+          setIsSpeaking(false);
+          setIsBufferingAudio(false);
+          setCurrentSpokenLine('');
+          setCurrentMeaningLine('');
+        }
+      }
     },
-    [book.title, extractPageText, persistProgress, selectedVoiceURI]
+    [
+      book.title,
+      detectSentenceLang,
+      extractPageText,
+      fetchBanglaMeaning,
+      fetchNeuralAudioBlob,
+      persistProgress,
+      playAudioBlob,
+      speakBrowserFallback,
+    ]
   );
 
   // Navigate to a specific page — unified across BOTH Read & Listen modes!
@@ -511,12 +750,12 @@ export function PdfReaderClient({
     [persistProgress, startSpeakingPage, stopSpeech]
   );
 
-  // Restart speech with new speed immediately if currently speaking
+  // Adjust playback speed in real-time without interrupting neural audio
   const handleSpeedChange = (newRate: number) => {
     setSpeechRate(newRate);
     speechRateRef.current = newRate;
-    if (isSpeakingRef.current) {
-      startSpeakingPage(pageRef.current);
+    if (audioElRef.current) {
+      audioElRef.current.playbackRate = newRate;
     }
   };
 
@@ -801,6 +1040,24 @@ export function PdfReaderClient({
             </button>
             <button
               type="button"
+              onClick={() => {
+                if (activePanel === 'meaning') {
+                  setActivePanel('none');
+                } else {
+                  setActivePanel('meaning');
+                  loadPageMeaning(pageNumber);
+                }
+              }}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer ${
+                activePanel === 'meaning' ? 'bg-[#174236] text-white' : 'hover:bg-current/10'
+              }`}
+              title={lang === 'bn' ? 'এই পৃষ্ঠার বাংলা অর্থ দেখুন' : 'View Bangla Meaning'}
+            >
+              <Languages className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{lang === 'bn' ? 'বাংলা অর্থ' : 'Meaning'}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setActivePanel(activePanel === 'search' ? 'none' : 'search')}
               className={`p-2 rounded-full cursor-pointer ${activePanel === 'search' ? 'bg-[#174236] text-white' : 'hover:bg-current/10'}`}
               title={t.reader.search}
@@ -917,16 +1174,25 @@ export function PdfReaderClient({
           >
             <div className="flex items-center justify-between border-b border-current/10 pb-3">
               <div className="flex gap-1.5">
-                {(['search', 'bookmarks', 'notes'] as const).map((tab) => (
+                {(['meaning', 'search', 'bookmarks', 'notes'] as const).map((tab) => (
                   <button
                     key={tab}
                     type="button"
-                    onClick={() => setActivePanel(tab)}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer ${
+                    onClick={() => {
+                      setActivePanel(tab);
+                      if (tab === 'meaning') loadPageMeaning(pageNumber);
+                    }}
+                    className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${
                       activePanel === tab ? 'bg-[#174236] text-white' : 'opacity-70 hover:opacity-100'
                     }`}
                   >
-                    {tab === 'search' ? t.reader.search : tab === 'bookmarks' ? t.reader.bookmark : t.reader.notes}
+                    {tab === 'meaning'
+                      ? lang === 'bn' ? 'বাংলা অর্থ' : 'Meaning'
+                      : tab === 'search'
+                        ? t.reader.search
+                        : tab === 'bookmarks'
+                          ? t.reader.bookmark
+                          : t.reader.notes}
                   </button>
                 ))}
               </div>
@@ -1029,6 +1295,54 @@ export function PdfReaderClient({
                 </div>
               </div>
             )}
+            {activePanel === 'meaning' && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-[#174236]">
+                    {lang === 'bn'
+                      ? `পৃষ্ঠা ${toBnNumber(pageNumber, 'bn')}-এর বাংলা অর্থ`
+                      : `Bangla Meaning — Page ${pageNumber}`}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPageMeaningMap((prev) => {
+                        const copy = { ...prev };
+                        delete copy[pageNumber];
+                        return copy;
+                      });
+                      loadPageMeaning(pageNumber);
+                    }}
+                    className="text-[11px] font-semibold opacity-70 hover:opacity-100 underline cursor-pointer"
+                  >
+                    {lang === 'bn' ? 'রিফ্রেশ' : 'Refresh'}
+                  </button>
+                </div>
+                {loadingPageMeaning ? (
+                  <div className="py-8 flex flex-col items-center gap-2 opacity-75">
+                    <Loader2 className="w-5 h-5 animate-spin text-[#174236]" />
+                    <p className="text-xs">{lang === 'bn' ? 'বাংলা অর্থ তৈরি হচ্ছে...' : 'Translating page to Bangla...'}</p>
+                  </div>
+                ) : (
+                  <div className="p-3.5 rounded-xl border border-current/15 bg-current/[0.03] text-xs leading-relaxed whitespace-pre-wrap">
+                    {pageMeaningMap[pageNumber] || (
+                      <button
+                        type="button"
+                        onClick={() => loadPageMeaning(pageNumber)}
+                        className="w-full py-2 rounded-lg bg-[#174236] text-white font-semibold cursor-pointer"
+                      >
+                        {lang === 'bn' ? 'এই পৃষ্ঠার বাংলা অর্থ দেখুন' : 'Translate This Page to Bangla'}
+                      </button>
+                    )}
+                  </div>
+                )}
+                <p className="text-[11px] opacity-65 leading-relaxed">
+                  {lang === 'bn'
+                    ? 'টিপস: শুনুন (Listen) মোডে "বাংলা অর্থসহ" চালু থাকলে ইংরেজি ও আরবি বই পড়ে সাথে সাথেই বাংলা অর্থ শোনাবে।'
+                    : 'Tip: Enable "Bangla Meaning" in Listen mode to hear English & Arabic books spoken aloud with Bangla translation.'}
+                </p>
+              </div>
+            )}
           </aside>
         )}
       </div>
@@ -1042,32 +1356,56 @@ export function PdfReaderClient({
         <div
           className={`pointer-events-auto max-w-3xl mx-auto rounded-2xl border backdrop-blur-2xl shadow-2xl p-3 sm:p-4 space-y-3 ${chromeBarClass}`}
         >
-          {/* Live Audio Sync Strip (Visible when in LISTEN mode) */}
+          {/* Live Neural Audio Sync Strip (Visible when in LISTEN mode) */}
           {mode === 'LISTEN' && (
             <div className="rounded-xl bg-[#141413] text-[#F8F7F4] p-3.5 space-y-2.5">
-              <div className="flex items-center justify-between gap-2 text-[11px]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <span className="inline-flex items-center gap-1.5 text-[#D8B46A] font-semibold">
-                  <Volume2 className={`w-3.5 h-3.5 ${isSpeaking ? 'animate-pulse' : ''}`} />
+                  {isBufferingAudio ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Volume2 className={`w-3.5 h-3.5 ${isSpeaking ? 'animate-pulse' : ''}`} />
+                  )}
                   {lang === 'bn'
-                    ? `অডিও সিঙ্ক · পৃষ্ঠা ${toBnNumber(pageNumber, 'bn')} থেকে শোনা হচ্ছে`
-                    : `Audio Sync · Listening from Page ${pageNumber}`}
+                    ? `নিউরাল অডিও · পৃষ্ঠা ${toBnNumber(pageNumber, 'bn')} থেকে শোনা হচ্ছে`
+                    : `Neural Audio · Listening from Page ${pageNumber}`}
                 </span>
-                {sleepRemaining > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#174236] text-white font-mono text-[10px]">
-                    ⏱ {formatDuration(sleepRemaining)}
+                <div className="flex items-center gap-1.5">
+                  <span className="px-2 py-0.5 rounded-full bg-white/10 text-[#E5E2D9] text-[10px] font-medium">
+                    {currentSpokenLang === 'ar'
+                      ? speakWithMeaning ? 'العربية → বাংলা অর্থ' : 'العربية'
+                      : currentSpokenLang === 'en'
+                        ? speakWithMeaning ? 'EN → বাংলা অর্থ' : 'English'
+                        : 'বাংলা (ন্যাচারাল)'}
                   </span>
-                )}
+                  {sleepRemaining > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#174236] text-white font-mono text-[10px]">
+                      ⏱ {formatDuration(sleepRemaining)}
+                    </span>
+                  )}
+                </div>
               </div>
 
               {currentSpokenLine && (
-                <p className="text-xs text-[#D4D1C8] line-clamp-2 italic leading-relaxed">
-                  “{currentSpokenLine}”
-                </p>
+                <div className="space-y-1 bg-white/[0.05] rounded-lg px-3 py-2 border border-white/10">
+                  <p
+                    dir={currentSpokenLang === 'ar' ? 'rtl' : 'ltr'}
+                    className="text-xs text-[#F2F0EA] line-clamp-2 leading-relaxed"
+                  >
+                    “{currentSpokenLine}”
+                  </p>
+                  {currentMeaningLine && speakWithMeaning && currentSpokenLang !== 'bn' && (
+                    <p className="text-xs text-[#E8C984] line-clamp-2 leading-relaxed border-t border-white/10 pt-1">
+                      <span className="font-bold text-[#D8B46A]">বাংলা অর্থ: </span>
+                      {currentMeaningLine}
+                    </p>
+                  )}
+                </div>
               )}
 
               {!speechSupported ? (
                 <p className="text-xs text-amber-300">
-                  Browser speech synthesis is unavailable on this device.
+                  Audio playback is unavailable on this device.
                 </p>
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
@@ -1107,8 +1445,38 @@ export function PdfReaderClient({
                     </button>
                   </div>
 
-                  {/* Speed, Sleep Timer, Voice, Auto-Advance */}
-                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  {/* Bangla Meaning Toggle, Neural Voice, Speed, Sleep Timer, Auto-Advance */}
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setSpeakWithMeaning((v) => !v)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-semibold transition-all cursor-pointer ${
+                        speakWithMeaning
+                          ? 'bg-[#B08943] border-[#D8B46A] text-[#141413]'
+                          : 'bg-white/10 border-white/15 text-[#D4D1C8] hover:bg-white/20'
+                      }`}
+                      title={lang === 'bn' ? 'ইংরেজি ও আরবি বাক্যের বাংলা অর্থসহ শুনুন' : 'Speak Bangla meaning for English & Arabic'}
+                    >
+                      <Languages className="w-3 h-3" />
+                      {lang === 'bn'
+                        ? speakWithMeaning ? 'বাংলা অর্থসহ ✓' : 'বাংলা অর্থসহ'
+                        : speakWithMeaning ? 'BN Meaning ✓' : 'BN Meaning'}
+                    </button>
+
+                    <select
+                      value={voiceGender}
+                      onChange={(e) => setVoiceGender(e.target.value as 'female' | 'male')}
+                      className="px-2 py-1 rounded-lg bg-white/10 border border-white/15 text-white cursor-pointer"
+                      title={lang === 'bn' ? 'কণ্ঠস্বর বাছাই করুন' : 'Neural Voice'}
+                    >
+                      <option value="female" className="text-black">
+                        {lang === 'bn' ? 'নারী কণ্ঠ (নবনীতা)' : 'Female (Nabanita/Aria)'}
+                      </option>
+                      <option value="male" className="text-black">
+                        {lang === 'bn' ? 'পুরুষ কণ্ঠ (প্রদীপ)' : 'Male (Pradeep/Hamed)'}
+                      </option>
+                    </select>
+
                     <select
                       value={speechRate}
                       onChange={(e) => handleSpeedChange(Number(e.target.value))}
@@ -1139,21 +1507,6 @@ export function PdfReaderClient({
                         ))}
                       </select>
                     </div>
-
-                    {voices.length > 0 && (
-                      <select
-                        value={selectedVoiceURI}
-                        onChange={(e) => setSelectedVoiceURI(e.target.value)}
-                        className="max-w-[115px] px-2 py-1 rounded-lg bg-white/10 border border-white/15 text-white truncate cursor-pointer hidden sm:block"
-                        title="Voice"
-                      >
-                        {voices.slice(0, 12).map((v) => (
-                          <option key={v.voiceURI} value={v.voiceURI} className="text-black">
-                            {v.name}
-                          </option>
-                        ))}
-                      </select>
-                    )}
 
                     <label className="inline-flex items-center gap-1 text-[11px] text-[#D4D1C8] cursor-pointer">
                       <input

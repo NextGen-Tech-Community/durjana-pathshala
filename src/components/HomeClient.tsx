@@ -15,6 +15,7 @@ import {
   RefreshCw,
   Eye,
   Volume2,
+  Upload,
 } from 'lucide-react';
 import { useApp } from './AppProvider';
 import { pickLang } from '@/lib/i18n';
@@ -150,20 +151,27 @@ export function HomeClient({
             {/* Refined Action Row */}
             <div className="flex flex-wrap items-center gap-3">
               <Link
-                href="/books"
+                href="/upload"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#174236] text-white text-sm font-semibold hover:bg-[#103128] transition-colors shadow-sm"
+              >
+                <Upload className="w-4 h-4" />
+                {lang === 'bn' ? 'PDF আপলোড করে পড়ুন / শুনুন' : 'Upload PDF to Read & Listen'}
+              </Link>
+              <Link
+                href="/books"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#141413] text-white text-sm font-semibold hover:bg-[#2C2C2A] transition-colors"
               >
                 <BookOpen className="w-4 h-4" />
                 {t.hero.ctaExplore}
               </Link>
               <Link
                 href="/pricing"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-[#D9D5C9] text-[#141413] text-sm font-semibold hover:bg-[#ECEAE2] transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white border border-[#D9D5C9] text-[#141413] text-sm font-semibold hover:bg-[#ECEAE2] transition-colors"
               >
                 <Crown className="w-4 h-4 text-[#B08943]" />
                 {lang === 'bn'
-                  ? `${formatBDT(monthlyPrice, 'bn')}/মাস মেম্বারশিপ`
-                  : `${formatBDT(monthlyPrice, 'en')}/mo Reader Pass`}
+                  ? `${formatBDT(monthlyPrice, 'bn')}/মাস`
+                  : `${formatBDT(monthlyPrice, 'en')}/mo`}
               </Link>
             </div>
 

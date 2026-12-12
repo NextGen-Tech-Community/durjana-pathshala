@@ -13,6 +13,7 @@ import {
   X,
   Globe,
   Crown,
+  Upload,
 } from 'lucide-react';
 import { useApp } from './AppProvider';
 
@@ -43,10 +44,10 @@ export function Navbar() {
   const navLinks = [
     { href: '/', label: t.nav.home },
     { href: '/books', label: t.nav.books },
+    { href: '/upload', label: lang === 'bn' ? 'PDF আপলোড' : 'Upload PDF', upload: true },
     { href: '/audiobooks', label: t.nav.audiobooks },
     { href: '/podcasts', label: t.nav.podcasts },
     { href: '/pricing', label: t.nav.pricing, highlight: true },
-    { href: '/book-request', label: t.nav.requestBook },
   ];
 
   return (
@@ -96,11 +97,14 @@ export function Navbar() {
                 className={`px-3 py-1.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   active
                     ? 'bg-[#141413] text-white'
-                    : item.highlight
-                      ? 'text-[#174236] hover:bg-[#E7F0EC] font-semibold'
-                      : 'text-[#52504A] hover:text-[#141413] hover:bg-[#ECEAE2]'
+                    : item.upload
+                      ? 'bg-[#E7F0EC] text-[#174236] hover:bg-[#174236] hover:text-white font-semibold'
+                      : item.highlight
+                        ? 'text-[#174236] hover:bg-[#E7F0EC] font-semibold'
+                        : 'text-[#52504A] hover:text-[#141413] hover:bg-[#ECEAE2]'
                 }`}
               >
+                {item.upload && <Upload className="w-3.5 h-3.5 shrink-0" />}
                 {item.highlight && <Crown className="w-3.5 h-3.5 text-[#B08943] shrink-0" />}
                 {item.label}
               </Link>
