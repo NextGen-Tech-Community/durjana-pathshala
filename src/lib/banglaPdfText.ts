@@ -228,27 +228,28 @@ export function convertBijoyToUnicode(input: string): string {
 export function normalizeBanglaUnicode(text: string): string {
   let out = text.normalize('NFC');
 
-  // Remove zero-width noise that confuses TTS (keep ZWNJ/ZWJ only where valid, remove stray BOM/soft-hyphen)
+  // Remove zero-width noise that confuses TTS (stray BOM / soft-hyphen)
   out = out.replace(/[\u00AD\uFEFF]/g, '');
 
-  // Fix bogus spaces before Bangla dependent vowel signs, signs, and hasanta
-  out = out.replace(/\s+([\u09BE-\u09CC\u09CD\u09D7\u0981-\u0983])/g, '$1');
-  // Fix bogus spaces right after hasanta (্)
+  // 1. Fix bogus spaces right after hasanta (্) first so conjuncts stay intact
   out = out.replace(/(\u09CD)\s+([\u0995-\u09B9\u09DC-\u09DF])/g, '$1$2');
 
-  // Fix visual-order pre-base vowel signs (ি, ে, ৈ) placed BEFORE consonant cluster
-  // e.g. "েদশ" -> "দেশ", "িকতাব" -> "কিতাব", "ৈতরি" -> "তৈরি"
+  // 2. Fix visual-order pre-base vowel signs (ি, ে, ৈ) placed BEFORE consonant cluster
+  // e.g. "েদশ" -> "দেশ", "িকতাব" -> "কিতাব", "েসানার" -> "সোনার"
   const consonantCluster = '([\u0995-\u09B9\u09DC-\u09DF](?:\u09CD[\u0995-\u09B9\u09DC-\u09DF])*)';
   const preVowelBeforeConsonant = new RegExp(`(^|[\\s(\\["'—–-])([\u09BF\u09C7\u09C8])${consonantCluster}`, 'g');
   out = out.replace(preVowelBeforeConsonant, '$1$3$2');
 
-  // Also fix mid-word visual-order ে / ৈ / ি preceded by a vowel sign or punctuation
+  // Also fix mid-word visual-order ে / ৈ / ি preceded by a vowel sign or independent vowel
   const midWordPreVowel = new RegExp(`([\u09BE-\u09CC\u0985-\u0994\u0981-\u0983])([\u09BF\u09C7\u09C8])${consonantCluster}`, 'g');
   out = out.replace(midWordPreVowel, '$1$3$2');
 
-  // Combine ে + া -> ো and ে + ৗ -> ৌ
+  // 3. Combine ে + া -> ো and ে + ৗ -> ৌ
   out = out.replace(/\u09C7\u09BE/g, '\u09CB');
   out = out.replace(/\u09C7\u09D7/g, '\u09CC');
+
+  // 4. Now strip bogus spaces before post-base Bangla vowel signs, signs, and hasanta
+  out = out.replace(/\s+([\u09BE\u09C0-\u09C4\u09CB\u09CC\u09CD\u09D7\u0981-\u0983])/g, '$1');
 
   // Fix double spaces & normalize danda spacing
   out = out.replace(/\s+([।,;:!?])/g, '$1');
