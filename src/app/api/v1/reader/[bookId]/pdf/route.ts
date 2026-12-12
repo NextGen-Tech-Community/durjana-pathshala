@@ -75,7 +75,44 @@ export async function GET(
     }
 
     if (book.pdfUrl) {
-      return NextResponse.redirect(book.pdfUrl);
+      const rangeHeader = req.headers.get('range');
+      const fetchHeaders: Record<string, string> = {
+        'User-Agent': 'Mozilla/5.0 (compatible; DurjanaPathshala/1.0)',
+      };
+      if (rangeHeader) {
+        fetchHeaders['Range'] = rangeHeader;
+      }
+
+      const upstream = await fetch(book.pdfUrl, {
+        headers: fetchHeaders,
+        redirect: 'follow',
+      });
+
+      if (!upstream.ok && upstream.status !== 206) {
+        return NextResponse.json(
+          { error: `Could not stream PDF from upstream (${upstream.status})` },
+          { status: 502 }
+        );
+      }
+
+      const headers = new Headers();
+      headers.set('Content-Type', 'application/pdf');
+      headers.set('Accept-Ranges', 'bytes');
+      headers.set(
+        'Content-Disposition',
+        `${asDownload ? 'attachment' : 'inline'}; filename="${book.slug}.pdf"`
+      );
+      headers.set('Cache-Control', 'private, max-age=3600');
+
+      const contentLength = upstream.headers.get('content-length');
+      if (contentLength) headers.set('Content-Length', contentLength);
+      const contentRange = upstream.headers.get('content-range');
+      if (contentRange) headers.set('Content-Range', contentRange);
+
+      return new Response(upstream.body, {
+        status: upstream.status === 206 ? 206 : 200,
+        headers,
+      });
     }
 
     return NextResponse.json({ error: 'No PDF attached to this book yet' }, { status: 404 });
